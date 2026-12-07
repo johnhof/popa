@@ -10,7 +10,7 @@
     html, body { height: 100%; }
     body {
       display: grid;
-      grid-template-rows: 1fr auto;
+      grid-template-rows: 1fr;
       background: var(--ground);
       color: var(--ink);
       font: 400 11px/1.3 "Geist", sans-serif;
@@ -94,15 +94,6 @@
     .crest .on-dark { background: var(--yellow); clip-path: inset(0 50% 0 0); }
     .crest .on-light { background: var(--ink); clip-path: inset(0 0 0 50%); }
 
-    footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      padding: 0.9rem 1.1rem;
-    }
-    footer h1 { display: flex; align-items: center; gap: 0.6em; }
-    footer span:last-child { color: var(--soft); }
 
     @media (max-aspect-ratio: 4 / 5) {
       .split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; --crest-h: min(44svh, 80vw); }
@@ -116,6 +107,7 @@
   </style>
 </head>
 <body>
+  <h1 class="sr">John Hofrichter</h1>
   <main class="split">
     <section class="half profiles" aria-label="Profiles">
       <div class="hero" aria-hidden="true"><div class="ph dark" style="--tone: #7d7b74" data-label="Photo of John"></div></div>
@@ -141,10 +133,6 @@
     </section>
     <div class="crest" role="img" aria-label="The Hofrichter family crest"><i class="on-dark"></i><i class="on-light"></i></div>
   </main>
-  <footer>
-    <h1><span class="mark" aria-hidden="true"></span>John Hofrichter</h1>
-    <span>&copy; 2026</span>
-  </footer>
   <script>
     const halves = document.querySelectorAll(".half");
     const hover = matchMedia("(hover: hover)");
