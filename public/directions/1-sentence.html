@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>John Hofrichter</title>
+  <link rel="icon" href="assets/shield.png">
+  <link rel="stylesheet" href="assets/v2.css">
+  <style>
+    body {
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 1.4rem clamp(1.25rem, 4vw, 3rem);
+      background: var(--ground);
+      color: var(--ink);
+      font: 400 14px/1.4 "Geist", sans-serif;
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--yellow); color: var(--ink); }
+
+    header { display: flex; justify-content: space-between; align-items: center; }
+    .hof { font-weight: 600; letter-spacing: 0.14em; text-decoration: none; }
+    .hof .mark { margin-right: 0.45em; }
+    nav ul { display: flex; gap: 1.5rem; }
+    nav a { text-decoration: none; }
+    nav a:hover, nav [aria-current] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+
+    /* The page is one sentence. A yellow disc follows the pointer behind the type, like a highlighter. */
+    main { position: relative; display: grid; align-content: center; isolation: isolate; }
+    .disc {
+      position: absolute;
+      z-index: -1;
+      left: 0; top: 0;
+      width: clamp(14rem, 30vw, 26rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--yellow);
+      translate: var(--x, 62vw) var(--y, 18svh);
+      transform: translate(-50%, -50%);
+      transition: translate 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    h1 {
+      max-width: 15em;
+      font-size: clamp(2.2rem, 1rem + 4.6vw, 5.4rem);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+    h1 a { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
+    h1 a:hover { text-decoration-color: transparent; }
+    .slot { color: var(--soft); }
+
+    footer { display: flex; justify-content: space-between; color: var(--soft); }
+
+    a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .disc { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="hof" href="#"><span class="mark" aria-hidden="true"></span>HOF</a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="#">Woodworking</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="https://linkedin.com/in/johnhofrichter">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <span class="disc" aria-hidden="true"></span>
+    <!-- John: finish the sentence in your own words. -->
+    <h1>John Hofrichter <span class="slot">[does what he does]</span> and makes things out of wood. See the <a href="#">woodworking</a>, read <a href="#">about him</a>, or <a href="https://linkedin.com/in/johnhofrichter">get in touch</a>.</h1>
+  </main>
+  <footer><span><span class="slot">[City]</span></span><span>&copy; 2026</span></footer>
+  <script>
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const main = document.querySelector("main");
+      addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        const r = main.getBoundingClientRect();
+        main.style.setProperty("--x", `${e.clientX - r.left}px`);
+        main.style.setProperty("--y", `${e.clientY - r.top}px`);
+      });
+    }
+  </script>
+</body>
+</html>
