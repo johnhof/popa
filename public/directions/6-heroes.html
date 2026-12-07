@@ -22,7 +22,7 @@
     /* Two halves: profiles on charcoal, projects on yellow. Each hides a hero
        photo that rises through its half's colour on hover (tap on touch). */
     .split {
-      --crest-h: min(74svh, 52vw * 1.4);
+      --crest-h: min(60svh, 46vw * 1.4);
       position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -75,30 +75,45 @@
     .links a:hover, .links a:focus-visible { text-decoration-color: currentColor; outline: none; }
     .links .slot { opacity: 0.8; }
 
-    .crest {
+    /* Crest with the old HOF wordmark beneath it. Two copies are stacked and
+       each is clipped to one half, so every part takes the other side's colour. */
+    .emblem {
       position: absolute;
       left: 50%;
       top: 50%;
       z-index: 1;
-      height: var(--crest-h);
-      aspect-ratio: 1833 / 2568;
       translate: -50% -50%;
       pointer-events: none;
     }
-    .crest i {
-      position: absolute;
-      inset: 0;
+    .emblem .copy {
+      display: grid;
+      justify-items: center;
+      gap: calc(var(--crest-h) * 0.045);
+    }
+    .emblem .copy + .copy { position: absolute; inset: 0; }
+    .emblem .on-dark { color: var(--yellow); clip-path: inset(0 50% 0 0); }
+    .emblem .on-light { color: var(--ink); clip-path: inset(0 0 0 50%); }
+    .emblem .crest {
+      height: var(--crest-h);
+      aspect-ratio: 1833 / 2568;
+      background: currentColor;
       -webkit-mask: url("assets/crest.png") center / contain no-repeat;
       mask: url("assets/crest.png") center / contain no-repeat;
     }
-    .crest .on-dark { background: var(--yellow); clip-path: inset(0 50% 0 0); }
-    .crest .on-light { background: var(--ink); clip-path: inset(0 0 0 50%); }
+    /* The 2018 wordmark: bold, tracked, underlined. */
+    .emblem .hof {
+      font: 600 calc(var(--crest-h) * 0.05) / 1 "Geist", sans-serif;
+      letter-spacing: 0.32em;
+      padding-left: 0.32em;
+      padding-bottom: 0.12em;
+      border-bottom: 0.08em solid currentColor;
+    }
 
 
     @media (max-aspect-ratio: 4 / 5) {
-      .split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; --crest-h: min(44svh, 80vw); }
-      .crest .on-dark { clip-path: inset(0 0 50% 0); }
-      .crest .on-light { clip-path: inset(50% 0 0 0); }
+      .split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; --crest-h: min(36svh, 66vw); }
+      .emblem .on-dark { clip-path: inset(0 0 50% 0); }
+      .emblem .on-light { clip-path: inset(50% 0 0 0); }
       .profiles { align-items: start; }
       .projects { align-items: end; }
       .links { padding: 1.4rem 1.25rem; }
@@ -131,7 +146,10 @@
         <a href="#" class="slot">[Project]</a>
       </nav>
     </section>
-    <div class="crest" role="img" aria-label="The Hofrichter family crest"><i class="on-dark"></i><i class="on-light"></i></div>
+    <div class="emblem" role="img" aria-label="The Hofrichter family crest, with HOF beneath it">
+      <div class="copy on-dark"><span class="crest"></span><span class="hof">HOF</span></div>
+      <div class="copy on-light" aria-hidden="true"><span class="crest"></span><span class="hof">HOF</span></div>
+    </div>
   </main>
   <script>
     const halves = document.querySelectorAll(".half");
