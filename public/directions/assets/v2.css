@@ -50,6 +50,16 @@ a { color: inherit; }
   color: rgba(0, 0, 0, 0.42);
 }
 .ph.dark::after { color: rgba(255, 255, 255, 0.5); }
+/* A labelled stand-in: lit like a photo, named for what will go there. */
+.ph[data-label] { background: radial-gradient(ellipse 70% 60% at 45% 40%, color-mix(in srgb, var(--tone) 70%, #fff), var(--tone) 70%); }
+.ph[data-label]::after {
+  content: attr(data-label);
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  translate: -50% -50%;
+  white-space: nowrap;
+}
 
 .stone { --tone: #dcdad2; }
 .graphite { --tone: #4b4c47; }
