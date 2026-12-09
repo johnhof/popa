@@ -1,0 +1,28 @@
+# Every push to a branch other than master deploys that branch to its own
+# Firebase preview channel, named after the branch (crest-redesign ->
+# popa-40225--crest-redesign-<hash>.web.app). The live site is untouched.
+# Each push resets the 30-day expiry. The URL is in the run's summary.
+name: Deploy branch preview
+on:
+  push:
+    branches-ignore:
+      - master
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Channel ids allow lowercase letters, digits and hyphens only.
+      - id: channel
+        run: |
+          id=$(echo "$GITHUB_REF_NAME" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g; s/--*/-/g; s/^-//; s/-$//' | cut -c1-40)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - id: deploy
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_POPA_40225 }}
+          projectId: popa-40225
+          channelId: ${{ steps.channel.outputs.id }}
+          expires: 30d
+      - run: echo "Preview: ${{ steps.deploy.outputs.details_url }}" >> "$GITHUB_STEP_SUMMARY"
