@@ -49,9 +49,9 @@ family crest is incorporated as his mark.
 - 21 of John's own landscape photos (his "Hero images" album) in
   `public/assets/photos/heroes/`; the profiles half of the landing rotates
   through them.
-- No photographs of John's woodworking yet. The projects half uses a credited
-  CC BY stock photo (`public/assets/photos/CREDITS.md`) until his replaces it;
-  never present stock or invented pieces as his work.
+- 10 of John's own woodworking photos (his "Hero Images - woodworking"
+  album) in `public/assets/photos/projects/`; the projects half rotates
+  through them. Never present stock or invented pieces as his work.
 
 ## History
 

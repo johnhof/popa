@@ -46,17 +46,6 @@
     .hero img { filter: grayscale(1) contrast(1.05); }
     /* ?color keeps the photos in full colour, for comparison. */
     .color .hero img { filter: none; }
-    .credit {
-      position: absolute;
-      right: 0.8rem;
-      bottom: 0.6rem;
-      z-index: 1;
-      font-size: 9px;
-      letter-spacing: 0.06em;
-      text-transform: none;
-      opacity: 0.7;
-    }
-    .credit a { text-decoration: none; }
 
     /* Rotating heroes fade between photos. */
     .hero[data-photos] img { transition: opacity 0.25s ease-out; }
@@ -165,7 +154,7 @@
       </nav>
     </section>
     <section class="half projects" aria-label="Projects">
-      <div class="hero"><img src="/assets/photos/project.jpg" alt="" aria-hidden="true"><small class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Workshop_interior_filled_with_tools,_wood_materials,_and_natural_light_illuminating_the_creative_space.jpg">Shixart1985</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></small></div>
+      <div class="hero" aria-hidden="true" data-photos="/assets/photos/projects/" data-count="10"><img src="/assets/photos/projects/01.jpg" alt=""></div>
       <nav class="links" aria-label="Projects">
         <h2>Projects</h2>
         <a href="#">Woodworking</a>
