@@ -46,7 +46,7 @@ family crest is incorporated as his mark.
   (https://github.com/johnhof). Other profiles, email and projects besides
   Woodworking have not been supplied; keep them as marked [slots], never
   invented.
-- 27 of John's own landscape photos (his "Hero images" album) in
+- 21 of John's own landscape photos (his "Hero images" album) in
   `public/assets/photos/heroes/`; the profiles half of the landing rotates
   through them.
 - No photographs of John's woodworking yet. The projects half uses a credited

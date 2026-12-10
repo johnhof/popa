@@ -1,6 +1,6 @@
 # Photos
 
-- `heroes/01.jpg` … `heroes/27.jpg`: John's own photos, from his "Hero images"
+- `heroes/01.jpg` … `heroes/21.jpg`: John's own photos, from his "Hero images"
   Google Photos album, resized. The profiles half steps through them in order.
   To change the set, replace the numbered files and update `data-count` on the
   hero in public/index.html. Flag photos in the preview (tools/serve.py) and
