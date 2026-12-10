@@ -1,0 +1,3 @@
+/assets/photos/heroes/18.jpg
+/assets/photos/heroes/23.jpg
+/assets/photos/heroes/25.jpg

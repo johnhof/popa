@@ -255,7 +255,9 @@
 
       // Keyboard: tabbing into a half's links shows its hero.
       half.addEventListener("focusin", open);
-      half.addEventListener("focusout", (e) => { if (!half.contains(e.relatedTarget)) close(); });
+      // Close only when focus moves somewhere else; a click on the photo itself
+      // drops focus to nothing and must not close the half.
+      half.addEventListener("focusout", (e) => { if (e.relatedTarget && !half.contains(e.relatedTarget)) close(); });
     });
 
     addEventListener("keydown", (e) => {
