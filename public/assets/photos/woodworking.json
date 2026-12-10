@@ -1,5 +1,22 @@
 [
   {
+    "slug": "zamboni",
+    "title": "Zamboni",
+    "photos": [
+      "/assets/photos/woodworking/zamboni/01.jpg",
+      "/assets/photos/woodworking/zamboni/02.jpg",
+      "/assets/photos/woodworking/zamboni/03.jpg",
+      "/assets/photos/woodworking/zamboni/04.jpg",
+      "/assets/photos/woodworking/zamboni/05.jpg",
+      "/assets/photos/woodworking/zamboni/06.jpg",
+      "/assets/photos/woodworking/zamboni/07.jpg",
+      "/assets/photos/woodworking/zamboni/08.jpg",
+      "/assets/photos/woodworking/zamboni/09.jpg",
+      "/assets/photos/woodworking/zamboni/10.jpg",
+      "/assets/photos/woodworking/zamboni/11.jpg"
+    ]
+  },
+  {
     "slug": "noah-s-ark",
     "title": "Noah's ark",
     "photos": [
