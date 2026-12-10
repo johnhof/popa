@@ -84,6 +84,9 @@
       opacity: 0.85;
     }
     .projects .links { text-align: right; }
+    .links h2 a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: text-decoration-color 0.2s; }
+    .links h2 a:hover, .links h2 a:focus-visible { text-decoration-color: currentColor; outline: none; }
+    .links .more { letter-spacing: 0.1em; }
 
     /* At rest the page is only the crest, the name and the two colours; a half's
        links arrive with its photo. They stay focusable, so tabbing in reveals them. */
@@ -161,12 +164,11 @@
         <a href="mailto:john.hofrichter@gmail.com">Email</a>
       </nav>
     </section>
-    <section class="half projects" aria-label="Projects">
+    <section class="half projects" aria-label="Woodworking">
       <div class="hero" aria-hidden="true" data-photos="/assets/photos/projects/" data-count="10"><img src="/assets/photos/projects/01.jpg" alt=""></div>
-      <nav class="links" aria-label="Projects">
-        <h2>Projects</h2>
-        <a href="/woodworking/">Woodworking</a>
-        <!-- The newest gallery projects are added here from woodworking.json; with none, it is just Woodworking. -->
+      <nav class="links" aria-label="Woodworking">
+        <h2><a href="/woodworking/">Woodworking</a></h2>
+        <!-- The newest projects are added here from woodworking.json, as many rows as Profiles has links. -->
       </nav>
     </section>
     <div class="emblem" role="img" aria-label="The Hofrichter family crest, with HOF beneath it">
@@ -262,18 +264,25 @@
       if (e.key === "ArrowRight") half.dispatchEvent(new CustomEvent("step", { detail: 1 }));
     });
 
-    // Up to three of the newest woodworking projects join the projects list.
-    // If there are none, or the list can't load, the list is just "Woodworking".
+    // The newest woodworking projects fill the right-hand list, as many rows as
+    // Profiles has links. If there are more, the last row is "…" and, like the
+    // heading, opens the gallery. With none, only the heading shows.
     fetch("/assets/photos/woodworking.json")
       .then((r) => (r.ok ? r.json() : []))
       .then((projects) => {
         const nav = document.querySelector(".projects .links");
-        for (const p of projects.filter((q) => q.photos?.length).slice(0, 3)) {
+        const rows = document.querySelectorAll(".profiles .links a").length;
+        const list = projects.filter((q) => q.photos?.length);
+        const shown = list.length > rows ? list.slice(0, rows - 1) : list;
+        const add = (href, text, label) => {
           const a = document.createElement("a");
-          a.href = `/woodworking/?project=${encodeURIComponent(p.slug)}`;
-          a.textContent = p.title;
+          a.href = href;
+          a.textContent = text;
+          if (label) { a.setAttribute("aria-label", label); a.className = "more"; }
           nav.append(a);
-        }
+        };
+        for (const p of shown) add(`/woodworking/?project=${encodeURIComponent(p.slug)}`, p.title);
+        if (list.length > shown.length) add("/woodworking/", "…", `All ${list.length} woodworking projects`);
       })
       .catch(() => {});
 
