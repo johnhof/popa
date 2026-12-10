@@ -56,19 +56,9 @@
     }
     .credit a { text-decoration: none; }
 
-    /* Rotating heroes fade between photos and show their place in the set. */
+    /* Rotating heroes fade between photos. */
     .hero[data-photos] img { transition: opacity 0.25s ease-out; }
     .hero[data-photos] img.swapping { opacity: 0; }
-    .count {
-      position: absolute;
-      left: 0.8rem;
-      bottom: 0.6rem;
-      z-index: 1;
-      font-size: 9px;
-      letter-spacing: 0.1em;
-      font-variant-numeric: tabular-nums;
-      opacity: 0.75;
-    }
     /* The half's own colour stays over the photo as a thin wash. */
     .hero::after { content: ""; position: absolute; inset: 0; }
     .profiles .hero::after { background: rgba(57, 58, 54, 0.55); }
@@ -162,7 +152,7 @@
   <h1 class="sr">John Hofrichter</h1>
   <main class="split">
     <section class="half profiles" aria-label="Profiles">
-      <div class="hero" aria-hidden="true" data-photos="assets/photos/heroes/" data-count="27"><img src="assets/photos/heroes/01.jpg" alt=""><small class="count">1 / 27</small></div>
+      <div class="hero" aria-hidden="true" data-photos="assets/photos/heroes/" data-count="27"><img src="assets/photos/heroes/01.jpg" alt=""></div>
       <nav class="links" aria-label="Profiles">
         <h2>Profiles</h2>
         <a href="https://linkedin.com/in/johnhofrichter">LinkedIn</a>
@@ -198,7 +188,6 @@
       const hero = half.querySelector(".hero[data-photos]");
       if (!hero) return null;
       const img = hero.querySelector("img");
-      const count = hero.querySelector(".count");
       const n = Number(hero.dataset.count);
       const src = (i) => `${hero.dataset.photos}${String(i + 1).padStart(2, "0")}.jpg`;
       let i = 0;
@@ -208,7 +197,6 @@
         img.classList.add("swapping");
         img.onload = img.onerror = () => img.classList.remove("swapping");
         img.src = src(i);
-        count.textContent = `${i + 1} / ${n}`;
         new Image().src = src((i + 1) % n); // warm the next one
       };
       new Image().src = src(1);
