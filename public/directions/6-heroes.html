@@ -232,10 +232,10 @@
       // Mouse: the hero shows while the pointer is over the half.
       half.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") open(); });
       half.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") close(); });
-      // Over a rotating hero, the outer quarters show which way a click goes.
+      // Over a rotating hero, the outer quarters are clickable.
       half.addEventListener("pointermove", (e) => {
         if (!rot || e.pointerType !== "mouse" || e.target.closest("a")) { half.style.cursor = ""; return; }
-        half.style.cursor = { "-1": "w-resize", "1": "e-resize", "0": "" }[zone(e)];
+        half.style.cursor = zone(e) ? "pointer" : "";
       });
 
       half.addEventListener("click", (e) => {
