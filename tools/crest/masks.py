@@ -12,8 +12,3 @@ def save(alpha, name):
     black = Image.new("RGBA", alpha.size, (0,0,0,255)); black.putalpha(alpha)
     black.save(f"{out}/{name}.png", optimize=True); print(name, alpha.size)
 save(a, "crest")
-# Shield only: crop the escutcheon (below the mantling/helm) and fill outside.
-W,H = a.size
-shield = a.crop((int(0.215*W), int(0.462*H), int(0.79*W), H))
-save(shield, "shield")
-# Knockout: white parts of the shield as alpha (for relief: raised field).

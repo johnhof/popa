@@ -30,7 +30,8 @@ family crest is incorporated as his mark.
 - The Hofrichter family crest is the centrepiece: black-and-white line art of a
   crowned griffin crest over a barred helm with mantling, and a shield with a
   zig-zag bend and a crowned griffin rampant. Source:
-  `tools/crest/crest-source.jpg` (937×1321, from John's Google Photos).
+  `tools/crest/crest-source.jpg` (937×1321, from John's Google Photos). Always
+  use the whole crest; the shield-only crop was retired at John's request.
 
 ## Product Principles
 
