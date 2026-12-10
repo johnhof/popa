@@ -1,10 +1,12 @@
 # Photos
 
-- `heroes/01.jpg` … `heroes/21.jpg`: John's own photos, from his "Hero images"
-  Google Photos album, resized. The profiles half steps through them in a random order.
-  To change the set, replace the numbered files and update `data-count` on the
-  hero in public/index.html. Flag photos in the preview (tools/serve.py) and
-  run tools/prune_flagged.py to remove them.
-- `projects/01.jpg` … `projects/10.jpg`: John's own woodworking photos, from
-  his "Hero Images - woodworking" Google Photos album, resized. The projects
-  half steps through them the same way.
+All photos are John's own, mirrored from shared Google Photos albums.
+
+- `albums.json` (repo root) lists the albums behind each set: `heroes`
+  (profiles, left half) and `projects` (woodworking, right half).
+- `tools/sync_albums.py` downloads, sizes and numbers them; the "Sync photo
+  albums" GitHub workflow runs it weekly, and its Run workflow button adds or
+  removes an album.
+- `tools/photos.lock.json` maps each file to its Google photo, and lists photos
+  deleted on purpose so syncs never restore them. Flag photos in the preview
+  (`tools/serve.py`) and run `tools/prune_flagged.py` to delete them.

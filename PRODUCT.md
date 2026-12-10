@@ -46,12 +46,11 @@ family crest is incorporated as his mark.
   (https://github.com/johnhof). Other profiles, email and projects besides
   Woodworking have not been supplied; keep them as marked [slots], never
   invented.
-- 21 of John's own landscape photos (his "Hero images" album) in
-  `public/assets/photos/heroes/`; the profiles half of the landing rotates
-  through them.
-- 10 of John's own woodworking photos (his "Hero Images - woodworking"
-  album) in `public/assets/photos/projects/`; the projects half rotates
-  through them. Never present stock or invented pieces as his work.
+- John's own photos, mirrored from shared Google Photos albums listed in
+  `albums.json`: landscapes in `public/assets/photos/heroes/` (profiles half)
+  and woodworking in `public/assets/photos/projects/` (projects half). A weekly
+  GitHub job syncs them; see `public/assets/photos/CREDITS.md`.
+- Never present stock or invented pieces as his work.
 
 ## History
 
