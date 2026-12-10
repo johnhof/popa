@@ -55,6 +55,20 @@
       opacity: 0.7;
     }
     .credit a { text-decoration: none; }
+
+    /* Rotating heroes fade between photos and show their place in the set. */
+    .hero[data-photos] img { transition: opacity 0.25s ease-out; }
+    .hero[data-photos] img.swapping { opacity: 0; }
+    .count {
+      position: absolute;
+      left: 0.8rem;
+      bottom: 0.6rem;
+      z-index: 1;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.75;
+    }
     /* The half's own colour stays over the photo as a thin wash. */
     .hero::after { content: ""; position: absolute; inset: 0; }
     .profiles .hero::after { background: rgba(57, 58, 54, 0.55); }
@@ -148,7 +162,7 @@
   <h1 class="sr">John Hofrichter</h1>
   <main class="split">
     <section class="half profiles" aria-label="Profiles">
-      <div class="hero" aria-hidden="true"><img src="assets/photos/profile.jpg" alt="" style="object-position: 44% 60%"></div>
+      <div class="hero" aria-hidden="true" data-photos="assets/photos/heroes/" data-count="27"><img src="assets/photos/heroes/01.jpg" alt=""><small class="count">1 / 27</small></div>
       <nav class="links" aria-label="Profiles">
         <h2>Profiles</h2>
         <a href="https://linkedin.com/in/johnhofrichter">LinkedIn</a>
@@ -175,26 +189,88 @@
     </div>
   </main>
   <script>
-    const halves = document.querySelectorAll(".half");
+    const halves = [...document.querySelectorAll(".half")];
     const hover = matchMedia("(hover: hover)");
+
+    // A hero with data-photos holds a numbered set (01.jpg ...). It moves on one
+    // photo each time its half opens, and the outer quarters step through it.
+    function rotator(half) {
+      const hero = half.querySelector(".hero[data-photos]");
+      if (!hero) return null;
+      const img = hero.querySelector("img");
+      const count = hero.querySelector(".count");
+      const n = Number(hero.dataset.count);
+      const src = (i) => `${hero.dataset.photos}${String(i + 1).padStart(2, "0")}.jpg`;
+      let i = 0;
+      let opened = false;
+      const show = (to) => {
+        i = (to + n) % n;
+        img.classList.add("swapping");
+        img.onload = img.onerror = () => img.classList.remove("swapping");
+        img.src = src(i);
+        count.textContent = `${i + 1} / ${n}`;
+        new Image().src = src((i + 1) % n); // warm the next one
+      };
+      new Image().src = src(1);
+      return {
+        step: (d) => show(i + d),
+        // The first open shows photo 1; every later open advances.
+        opened: () => { if (opened) show(i + 1); opened = true; },
+      };
+    }
+
     halves.forEach((half) => {
+      const rot = rotator(half);
+      const open = () => {
+        if (half.classList.contains("on")) return;
+        half.classList.add("on");
+        rot?.opened();
+      };
+      const close = () => half.classList.remove("on");
+      const zone = (e) => {
+        const r = half.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        return x < 0.25 ? -1 : x > 0.75 ? 1 : 0;
+      };
+
       // Mouse: the hero shows while the pointer is over the half.
-      half.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") half.classList.add("on"); });
-      half.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") half.classList.remove("on"); });
-      // Touch: a tap on the half (not on a link) toggles its hero, and closes the other.
-      half.addEventListener("click", (e) => {
-        if (hover.matches || e.target.closest("a")) return;
-        const on = !half.classList.contains("on");
-        halves.forEach((h) => h.classList.remove("on"));
-        half.classList.toggle("on", on);
+      half.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") open(); });
+      half.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") close(); });
+      // Over a rotating hero, the outer quarters show which way a click goes.
+      half.addEventListener("pointermove", (e) => {
+        if (!rot || e.pointerType !== "mouse" || e.target.closest("a")) { half.style.cursor = ""; return; }
+        half.style.cursor = { "-1": "w-resize", "1": "e-resize", "0": "" }[zone(e)];
       });
+
+      half.addEventListener("click", (e) => {
+        if (e.target.closest("a")) return;
+        const on = half.classList.contains("on");
+        const d = rot && on ? zone(e) : 0;
+        if (d) { rot.step(d); return; }
+        if (hover.matches) return;
+        // Touch: a tap in the middle (or anywhere while closed) toggles the half.
+        halves.forEach((h) => { if (h !== half) h.classList.remove("on"); });
+        on ? close() : open();
+      });
+
+      half.addEventListener("step", (e) => rot?.step(e.detail));
+
       // Keyboard: tabbing into a half's links shows its hero.
-      half.addEventListener("focusin", () => half.classList.add("on"));
-      half.addEventListener("focusout", (e) => { if (!half.contains(e.relatedTarget)) half.classList.remove("on"); });
+      half.addEventListener("focusin", open);
+      half.addEventListener("focusout", (e) => { if (!half.contains(e.relatedTarget)) close(); });
     });
+
+    addEventListener("keydown", (e) => {
+      const half = halves.find((h) => h.classList.contains("on"));
+      const rot = half && half.querySelector(".hero[data-photos]");
+      if (!rot) return;
+      if (e.key === "ArrowLeft") half.dispatchEvent(new CustomEvent("step", { detail: -1 }));
+      if (e.key === "ArrowRight") half.dispatchEvent(new CustomEvent("step", { detail: 1 }));
+    });
+
     if (new URLSearchParams(location.search).has("color")) document.body.classList.add("color");
-    if (location.hash === "#profiles") halves[0].classList.add("on");
-    if (location.hash === "#projects") halves[1].classList.add("on");
+    if (location.hash === "#profiles") halves[0].dispatchEvent(new Event("focusin"));
+    if (location.hash === "#projects") halves[1].dispatchEvent(new Event("focusin"));
   </script>
 </body>
 </html>
