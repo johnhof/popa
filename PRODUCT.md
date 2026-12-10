@@ -42,8 +42,9 @@ family crest is incorporated as his mark.
 
 ## Evidence on Hand
 
-- Profiles: LinkedIn (https://linkedin.com/in/johnhofrichter) and GitHub
-  (https://github.com/johnhof). Other profiles, email and projects besides
+- Profiles: LinkedIn (https://linkedin.com/in/johnhofrichter), GitHub
+  (https://github.com/johnhof) and Instagram
+  (https://www.instagram.com/john.hofrichter/). Other profiles, email and projects besides
   Woodworking have not been supplied; keep them as marked [slots], never
   invented.
 - John's own photos, mirrored from shared Google Photos albums listed in
