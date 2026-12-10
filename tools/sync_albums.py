@@ -150,9 +150,11 @@ def sync_gallery(name, entry, fetched, state, offline):
         if p is None and offline:
             continue  # never synced yet: needs a fetch for its title and photos
         if p is None:
-            p = projects[url] = {"slug": slugify(fetched[url][0], {q["slug"] for q in projects.values()})}
+            title = re.sub(rf"^{re.escape(name)}\s*/\s*", "", fetched[url][0], flags=re.I) or fetched[url][0]
+            p = projects[url] = {"slug": slugify(title, {q["slug"] for q in projects.values()})}
         if not offline:
-            p["title"] = fetched[url][0]
+            # "Woodworking / Noah's ark" is just "Noah's ark" inside the woodworking gallery.
+            p["title"] = re.sub(rf"^{re.escape(name)}\s*/\s*", "", fetched[url][0], flags=re.I) or fetched[url][0]
         sources = {} if offline else {k: url for k in fetched[url][1]}
         count, added, dropped = sync_folder(root / p["slug"], sources, p, offline)
         print(f"{name}/{p['slug']}: {count} photos (+{added} new, -{dropped} removed)")
