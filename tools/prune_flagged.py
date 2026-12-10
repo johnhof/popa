@@ -28,7 +28,7 @@ for f in flags:
 for folder in sorted(folders):
     gone = {ROOT / f.lstrip("/") for f in flags}
     left = sorted(p for p in folder.glob("*.jpg") if re.fullmatch(r"\d+\.jpg", p.name) and p not in gone)
-    rel = "assets/" + folder.relative_to(ROOT / "directions" / "assets").as_posix() + "/"
+    rel = "/" + folder.relative_to(ROOT).as_posix() + "/"
     print(f"{folder.relative_to(ROOT)}: {len(left)} photos remain")
     if dry:
         continue

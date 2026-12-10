@@ -1,0 +1,22 @@
+@import url("fonts.css");
+
+/* The palette carried over from the 2018 site. */
+:root {
+  --ground: #f4f3ef;
+  --yellow: #ffe451;
+  --ink: #393a36;
+  --soft: #6b6c66;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { display: block; max-width: 100%; }
+h1, h2, p, ul, ol, figure { margin: 0; padding: 0; font: inherit; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+
+.sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}

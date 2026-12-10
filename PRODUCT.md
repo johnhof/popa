@@ -30,28 +30,34 @@ family crest is incorporated as his mark.
 - The Hofrichter family crest is the centrepiece: black-and-white line art of a
   crowned griffin crest over a barred helm with mantling, and a shield with a
   zig-zag bend and a crowned griffin rampant. Source:
-  `public/directions/assets/crest-source.jpg` (937×1321, from John's Google Photos).
-
-## Evidence on Hand
-
-- LinkedIn: https://linkedin.com/in/johnhofrichter (the only link on the old site).
-- No bio, job title, or other links have been supplied. Do not invent them;
-  leave clearly marked slots for John to fill.
+  `tools/crest/crest-source.jpg` (937×1321, from John's Google Photos).
 
 ## Product Principles
 
-- The work leads; the interface recedes (references: minimalist artist and
-  designer-maker sites such as Fredrik Paulsen, Jasper Morrison, Muller Van
-  Severen, Chris Lehrecke, Max Lamb).
+- The work leads; the interface recedes. The chosen landing descends from
+  minimalist designer and artist portfolios (Lotta Nieminen's split), in the
+  2018 site's palette: off-white #f4f3ef, yellow #ffe451, charcoal #393a36.
 - The crest is family heritage, used as a quiet mark, never as decoration.
 - Keep it trivially hostable: a folder of static files.
 
-## Evidence still missing
+## Evidence on Hand
 
-- No photographs of John's woodworking yet. Pages use labelled placeholder
-  frames; never substitute stock or invented pieces.
+- Profiles: LinkedIn (https://linkedin.com/in/johnhofrichter) and GitHub
+  (https://github.com/johnhof). Other profiles, email and projects besides
+  Woodworking have not been supplied; keep them as marked [slots], never
+  invented.
+- 27 of John's own landscape photos (his "Hero images" album) in
+  `public/assets/photos/heroes/`; the profiles half of the landing rotates
+  through them.
+- No photographs of John's woodworking yet. The projects half uses a credited
+  CC BY stock photo (`public/assets/photos/CREDITS.md`) until his replaces it;
+  never present stock or invented pieces as his work.
 
 ## History
 
 - 2026-12-05: three ornamental directions (calling card, grant of arms, wax
   seal) were built and rejected by John as "all bad". Avoid heraldic costume.
+- 2026-12-10: John chose the split landing (charcoal and yellow halves, the
+  crest and HOF splitting colours across the seam, profiles and projects
+  revealed with a photo on hover or tap). It is now `public/index.html`;
+  the other explorations were removed.
