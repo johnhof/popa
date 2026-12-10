@@ -39,6 +39,14 @@
     .top a:hover { color: var(--yellow); }
     .switch { display: flex; gap: 1.1rem; }
     .switch [aria-current="true"] { color: var(--yellow); }
+    .pick { display: none; }
+    .pick select {
+      appearance: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--yellow);
+      background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe451' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right center / 0.9rem no-repeat;
+      border: 0; padding: 0.2rem 1.3rem 0.2rem 0; cursor: pointer;
+      field-sizing: content;
+    }
+    .pick select option { color: #f4f3ef; background: var(--ink); text-transform: none; }
 
     main { padding: 0 clamp(1.1rem, 4vw, 3rem) 4rem; }
     .meta { color: #b9b7ae; font-size: 0.85em; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
@@ -103,7 +111,8 @@
     .viewer .close:hover { color: var(--yellow); }
 
     @media (max-width: 760px) {
-      .switch { display: none; }
+      .switch a { display: none; }
+      .pick { display: block; }
       .index { grid-template-columns: 1fr; padding-top: 3vh; }
       .cover { display: none; }
       /* No hover on phones: each row carries its own cover. */
@@ -143,8 +152,16 @@
     };
     const plural = (n) => `${n} photo${n === 1 ? "" : "s"}`;
 
+    // Style switcher: links on wide screens, a dropdown on phones. An open project stays open.
+    const styleUrl = (k) => {
+      const q = new URLSearchParams({ ...(k !== "index" && { style: k }), ...(params.get("project") && { project: params.get("project") }) });
+      return location.pathname + (q.size ? "?" + q : "");
+    };
     document.querySelector(".switch").innerHTML = Object.entries(STYLES)
-      .map(([k, v]) => `<a href="${location.pathname}${k === "index" ? "" : "?style=" + k}" aria-current="${k === style}">${v}</a>`).join("");
+      .map(([k, v]) => `<a href="${styleUrl(k)}" aria-current="${k === style}">${v}</a>`).join("")
+      + `<label class="pick"><span class="sr">Gallery style</span><select>${Object.entries(STYLES)
+        .map(([k, v]) => `<option value="${k}"${k === style ? " selected" : ""}>${v}</option>`).join("")}</select></label>`;
+    document.querySelector(".switch select").onchange = (e) => { location.href = styleUrl(e.target.value); };
 
     // Viewer ------------------------------------------------------------
     const viewer = document.querySelector(".viewer");
