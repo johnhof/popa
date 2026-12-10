@@ -80,6 +80,16 @@
       opacity: 0.85;
     }
     .projects .links { text-align: right; }
+
+    /* At rest the page is only the crest, the name and the two colours; a half's
+       links arrive with its photo. They stay focusable, so tabbing in reveals them. */
+    .links {
+      opacity: 0;
+      translate: 0 0.6rem;
+      pointer-events: none;
+      transition: opacity 0.35s ease-out, translate 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .half.on .links { opacity: 1; translate: 0 0; pointer-events: auto; transition-delay: 0.08s; }
     .links a {
       text-decoration: underline;
       text-decoration-color: transparent;
@@ -131,7 +141,7 @@
       .projects { align-items: end; }
       .links { padding: 1.4rem 1.25rem; }
     }
-    @media (prefers-reduced-motion: reduce) { .hero { transition: opacity 0.2s; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .hero, .links { transition: opacity 0.2s; transform: none; translate: none; } }
   </style>
 </head>
 <body>
