@@ -105,6 +105,8 @@
     .viewer .zone { position: absolute; top: 3.5rem; bottom: 3.5rem; width: 50%; }
     .viewer .prev { left: 0; cursor: w-resize; }
     .viewer .next { right: 0; cursor: e-resize; }
+    /* The halves are click targets; arrow keys work without focusing them, so no ring. */
+    .viewer .zone:focus-visible { outline: none; }
     .viewer .bar {
       position: absolute; left: clamp(1.1rem, 4vw, 3rem); right: clamp(1.1rem, 4vw, 3rem);
       display: flex; justify-content: space-between; align-items: center; gap: 1rem;
