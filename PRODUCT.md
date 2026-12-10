@@ -36,7 +36,8 @@ family crest is incorporated as his mark.
 
 - The work leads; the interface recedes. The chosen landing descends from
   minimalist designer and artist portfolios (Lotta Nieminen's split), in the
-  2018 site's palette: off-white #f4f3ef, yellow #ffe451, charcoal #393a36.
+  2018 site's palette: off-white #f4f3ef, yellow #ffe451 (set in OKLCH in
+  public/assets/site.css so it can be tuned), charcoal #393a36.
 - The crest is family heritage, used as a quiet mark, never as decoration.
 - Keep it trivially hostable: a folder of static files.
 

@@ -3,7 +3,12 @@
 /* The palette carried over from the 2018 site. */
 :root {
   --ground: #f4f3ef;
-  --yellow: #ffe451;
+  /* The yellow is set by three numbers so it can be tuned as a colour:
+     lightness (shading), chroma (vibrancy) and hue. #ffe451 is 0.916 0.162 98.7. */
+  --yellow-l: 0.916;
+  --yellow-c: 0.162;
+  --yellow-h: 98.7;
+  --yellow: oklch(var(--yellow-l) var(--yellow-c) var(--yellow-h));
   --ink: #393a36;
   --soft: #6b6c66;
 }

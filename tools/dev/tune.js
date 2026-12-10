@@ -4,12 +4,16 @@
 (async () => {
   if (!document.querySelector(".hero")) return;
   const root = document.documentElement;
+  // [variable, label, min, max, step, how to show the value]
+  const pct = (v) => `${Math.round(v * 100)}%`;
   const knobs = [
-    ["--yellow-near", "Yellow behind links", 0, 1],
-    ["--yellow-far", "Yellow across photo", 0, 1],
-    ["--charcoal-near", "Charcoal behind links", 0, 1],
-    ["--charcoal-far", "Charcoal across photo", 0, 1],
-    ["--photo-gray", "Photo colour", 0, 1, true], // shown as colour amount, stored as gray
+    ["--yellow-l", "Yellow brightness", 0.6, 1, 0.005, pct],
+    ["--yellow-c", "Yellow vibrancy", 0, 0.25, 0.002, (v) => (v / 0.25 * 100).toFixed(0)],
+    ["--yellow-h", "Yellow hue", 60, 130, 0.5, (v) => `${v.toFixed(0)}°`],
+    ["--yellow-wash", "Yellow over photo", 0, 1, 0.01, pct],
+    ["--charcoal-near", "Charcoal behind links", 0, 1, 0.01, pct],
+    ["--charcoal-far", "Charcoal across photo", 0, 1, 0.01, pct],
+    ["--photo-gray", "Photo colour", 0, 1, 0.01, pct, true], // shown as colour amount, stored as gray
   ];
   const css = getComputedStyle(root);
   const value = {};
@@ -41,6 +45,9 @@
     .dev-tune button.go { background: #ffe451; color: #20201d; border-color: #ffe451; font-weight: 600; }
     .dev-tune button[aria-pressed=true] { border-color: #ffe451; color: #ffe451; }
     .dev-tune .said { align-self: center; color: #b9b7ae; }
+    .dev-tune .swatch { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+    .dev-tune .swatch i { width: 2.4rem; height: 1.2rem; border-radius: 4px; background: var(--yellow); }
+    .dev-tune .swatch code { font: 500 11px/1 ui-monospace, monospace; color: #b9b7ae; }
     /* Hold both halves open while tuning, so the sliders' effect is visible. */
     .dev-hold .half .hero { opacity: 1 !important; transform: none !important; }
     .dev-hold .half .links { opacity: 1 !important; translate: 0 0 !important; }
@@ -50,9 +57,10 @@
   const panel = document.createElement("div");
   panel.className = "dev-tune";
   panel.innerHTML = `
-    <div class="head"><b>Tune colours</b><span><button type="button" data-act="hold" aria-pressed="false">Show both</button> <button type="button" data-act="min">Hide</button></span></div>
-    ${knobs.map(([v, label, min, max, invert]) => `
-      <label><span>${label}</span><input type="range" min="${min}" max="${max}" step="0.01" data-var="${v}" ${invert ? "data-invert" : ""}><output></output></label>`).join("")}
+    <div class="head"><b>Tune yellow</b><span><button type="button" data-act="hold" aria-pressed="false">Show both</button> <button type="button" data-act="min">Hide</button></span></div>
+    <div class="swatch"><i></i><code></code></div>
+    ${knobs.map(([v, label, min, max, step, , invert]) => `
+      <label><span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" data-var="${v}" ${invert ? "data-invert" : ""}><output></output></label>`).join("")}
     <div class="row"><button type="button" class="go" data-act="send">Send to Claude</button><button type="button" data-act="reset">Reset</button><span class="said"></span></div>`;
   document.body.append(panel);
   // Keep panel clicks from reaching the halves underneath.
@@ -64,14 +72,22 @@
       const v = value[i.dataset.var];
       i.value = i.hasAttribute("data-invert") ? 1 - v : v;
       root.style.setProperty(i.dataset.var, v);
-      i.nextElementSibling.textContent = `${Math.round(i.value * 100)}%`;
+      const fmt = knobs.find((k) => k[0] === i.dataset.var)[5];
+      i.nextElementSibling.textContent = fmt(+i.value);
     }
+    // Show the resulting yellow and its hex, for reference (a canvas converts any colour format).
+    const probe = panel.querySelector(".swatch i");
+    const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+    ctx.fillStyle = getComputedStyle(probe).backgroundColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    panel.querySelector(".swatch code").textContent = "#" + [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("");
   };
   const defaults = { ...value };
   for (const [v] of knobs) defaults[v] = parseFloat(css.getPropertyValue(v)); // page's own values
   apply();
   inputs.forEach((i) => i.addEventListener("input", () => {
-    value[i.dataset.var] = i.hasAttribute("data-invert") ? +(1 - i.value).toFixed(2) : +(+i.value).toFixed(2);
+    value[i.dataset.var] = i.hasAttribute("data-invert") ? +(1 - i.value).toFixed(3) : +(+i.value).toFixed(3);
     apply();
     panel.querySelector(".said").textContent = "";
   }));
