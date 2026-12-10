@@ -21,13 +21,11 @@
     }
     ::selection { background: var(--ink); color: var(--yellow); }
 
-    /* How strongly each half's colour washes over its photo. The yellow wash is
-       even; the charcoal one is strongest behind the links ("near") and lighter
-       across the photo ("far"). --photo-gray 1 is black and white. */
+    /* How strongly each half's colour washes evenly over its photo.
+       --photo-gray 1 is black and white. */
     :root {
       --yellow-wash: 0.5;
-      --charcoal-near: 0.9;
-      --charcoal-far: 0.3;
+      --charcoal-wash: 0.55;
       --photo-gray: 1;
     }
 
@@ -62,9 +60,7 @@
     .hero[data-photos] img.swapping { opacity: 0; }
     /* The half's own colour stays over the photo as a thin wash. */
     .hero::after { content: ""; position: absolute; inset: 0; }
-    /* Charcoal is near-solid behind the links and thins out across the photo;
-       yellow is an even wash. */
-    .profiles .hero::after { background: linear-gradient(to right, color-mix(in oklab, var(--ink) calc(var(--charcoal-near) * 100%), transparent) 0%, color-mix(in oklab, var(--ink) calc(var(--charcoal-near) * 87%), transparent) 30%, color-mix(in oklab, var(--ink) calc(var(--charcoal-far) * 133%), transparent) 70%, color-mix(in oklab, var(--ink) calc(var(--charcoal-far) * 100%), transparent) 100%); }
+    .profiles .hero::after { background: color-mix(in oklab, var(--ink) calc(var(--charcoal-wash) * 100%), transparent); }
     .projects .hero::after { background: color-mix(in oklab, var(--yellow) calc(var(--yellow-wash) * 100%), transparent); }
     .half.on .hero { opacity: 1; transform: none; }
 
@@ -146,8 +142,6 @@
       .emblem .on-light { clip-path: inset(50% 0 0 0); }
       .profiles { align-items: start; }
       .projects { align-items: end; }
-      /* Stacked halves: the charcoal list sits at the top, so its wash does too. */
-      .profiles .hero::after { background: linear-gradient(to bottom, color-mix(in oklab, var(--ink) calc(var(--charcoal-near) * 100%), transparent) 0%, color-mix(in oklab, var(--ink) calc(var(--charcoal-near) * 87%), transparent) 35%, color-mix(in oklab, var(--ink) calc(var(--charcoal-far) * 117%), transparent) 100%); }
       .links { padding: 1.4rem 1.25rem; }
     }
     @media (prefers-reduced-motion: reduce) { .hero, .links { transition: opacity 0.2s; transform: none; translate: none; } }

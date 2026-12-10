@@ -4,10 +4,12 @@
 :root {
   --ground: #f4f3ef;
   /* The yellow is set by three numbers so it can be tuned as a colour:
-     lightness (shading), chroma (vibrancy) and hue. #ffe451 is 0.916 0.162 98.7. */
-  --yellow-l: 0.916;
-  --yellow-c: 0.162;
-  --yellow-h: 98.7;
+     lightness (shading), chroma (vibrancy) and hue.
+     Now: Steelers gold #ffb612 (0.824 0.169 79.0).
+     The 2018 site's yellow #ffe451 is 0.916 0.162 98.7. */
+  --yellow-l: 0.824;
+  --yellow-c: 0.169;
+  --yellow-h: 79.0;
   --yellow: oklch(var(--yellow-l) var(--yellow-c) var(--yellow-h));
   --ink: #393a36;
   --soft: #6b6c66;

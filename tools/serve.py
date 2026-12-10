@@ -16,7 +16,7 @@ TUNING = TOOLS / "tuning.json"
 KNOBS = {
     "--yellow-l": (0.6, 1.0), "--yellow-c": (0.0, 0.25), "--yellow-h": (60.0, 130.0),
     "--yellow-wash": (0.0, 1.0),
-    "--charcoal-near": (0.0, 1.0), "--charcoal-far": (0.0, 1.0), "--photo-gray": (0.0, 1.0),
+    "--charcoal-wash": (0.0, 1.0), "--photo-gray": (0.0, 1.0),
 }
 INJECT = b'<script src="/__dev/flag.js"></script>\n<script src="/__dev/tune.js"></script>\n</body>'
 

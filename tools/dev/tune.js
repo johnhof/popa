@@ -11,8 +11,7 @@
     ["--yellow-c", "Yellow vibrancy", 0, 0.25, 0.002, (v) => (v / 0.25 * 100).toFixed(0)],
     ["--yellow-h", "Yellow hue", 60, 130, 0.5, (v) => `${v.toFixed(0)}°`],
     ["--yellow-wash", "Yellow over photo", 0, 1, 0.01, pct],
-    ["--charcoal-near", "Charcoal behind links", 0, 1, 0.01, pct],
-    ["--charcoal-far", "Charcoal across photo", 0, 1, 0.01, pct],
+    ["--charcoal-wash", "Charcoal over photo", 0, 1, 0.01, pct],
     ["--photo-gray", "Photo colour", 0, 1, 0.01, pct, true], // shown as colour amount, stored as gray
   ];
   const css = getComputedStyle(root);
