@@ -44,8 +44,8 @@ family crest is incorporated as his mark.
 
 - Profiles: LinkedIn (https://linkedin.com/in/johnhofrichter), GitHub
   (https://github.com/johnhof) and Instagram
-  (https://www.instagram.com/john.hofrichter/). Other profiles, email and projects besides
-  Woodworking have not been supplied; keep them as marked [slots], never
+  (https://www.instagram.com/john.hofrichter/), and email
+  (john.hofrichter@gmail.com). Projects besides Woodworking have not been supplied; keep them as marked [slots], never
   invented.
 - John's own photos, mirrored from shared Google Photos albums listed in
   `albums.json`: landscapes in `public/assets/photos/heroes/` (profiles half)
