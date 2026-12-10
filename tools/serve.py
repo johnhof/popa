@@ -1,7 +1,8 @@
 """Serve public/ on the LAN for previewing, telling browsers never to cache.
 
 Pages get preview-only tools injected (tools/dev/*.js), which never ship to
-Firebase. Flags set with them are saved to tools/flagged.txt.
+Firebase: an X to flag photos (saved to tools/flagged.txt) and a panel of
+colour sliders (saved to tools/tuning.json).
 
 Usage: python3 tools/serve.py [port]   (default 8765, all interfaces, IPv4 and IPv6)
 """
@@ -10,7 +11,9 @@ import functools, http.server, json, pathlib, socket, sys
 TOOLS = pathlib.Path(__file__).resolve().parent
 ROOT = TOOLS.parent / "public"
 FLAGS = TOOLS / "flagged.txt"
-INJECT = b'<script src="/__dev/flag.js"></script>\n</body>'
+TUNING = TOOLS / "tuning.json"
+KNOBS = ("--yellow-near", "--yellow-far", "--charcoal-near", "--charcoal-far", "--photo-gray")
+INJECT = b'<script src="/__dev/flag.js"></script>\n<script src="/__dev/tune.js"></script>\n</body>'
 
 
 def read_flags():
@@ -31,8 +34,10 @@ class Preview(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0].split("#")[0]
-        if path == "/__dev/flag.js":
-            return self.send_body((TOOLS / "dev" / "flag.js").read_bytes(), "text/javascript")
+        if path in ("/__dev/flag.js", "/__dev/tune.js"):
+            return self.send_body((TOOLS / "dev" / path.rsplit("/", 1)[1]).read_bytes(), "text/javascript")
+        if path == "/__dev/tune":
+            return self.send_body(TUNING.read_bytes() if TUNING.exists() else b"{}", "application/json")
         if path == "/__dev/flags":
             return self.send_body(json.dumps(read_flags()).encode(), "application/json")
         file = pathlib.Path(self.translate_path(path))
@@ -43,9 +48,14 @@ class Preview(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if self.path == "/__dev/tune":
+            # Only the known knobs, clamped to 0..1.
+            values = {k: round(min(1.0, max(0.0, float(body[k]))), 2) for k in KNOBS if k in body}
+            TUNING.write_text(json.dumps(values, indent=2) + "\n")
+            return self.send_body(json.dumps(values).encode(), "application/json")
         if self.path != "/__dev/flag":
             return self.send_error(404)
-        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         path = str(body.get("path", ""))
         # Only real files under public/ can be flagged.
         file = (ROOT / path.lstrip("/")).resolve()
