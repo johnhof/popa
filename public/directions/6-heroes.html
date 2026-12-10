@@ -182,15 +182,23 @@
     const halves = [...document.querySelectorAll(".half")];
     const hover = matchMedia("(hover: hover)");
 
-    // A hero with data-photos holds a numbered set (01.jpg ...). It moves on one
-    // photo each time its half opens, and the outer quarters step through it.
+    // A hero with data-photos holds a numbered set (01.jpg ...), shown in random
+    // order. It moves on one photo each time its half opens, and the outer
+    // quarters step through it.
     function rotator(half) {
       const hero = half.querySelector(".hero[data-photos]");
       if (!hero) return null;
       const img = hero.querySelector("img");
       const n = Number(hero.dataset.count);
-      const src = (i) => `${hero.dataset.photos}${String(i + 1).padStart(2, "0")}.jpg`;
+      // A fresh shuffle on every visit; stepping walks this order, so back is back.
+      const order = [...Array(n).keys()];
+      for (let k = n - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        [order[k], order[j]] = [order[j], order[k]];
+      }
+      const src = (i) => `${hero.dataset.photos}${String(order[i] + 1).padStart(2, "0")}.jpg`;
       let i = 0;
+      img.src = src(0);
       let opened = false;
       const show = (to) => {
         i = (to + n) % n;
