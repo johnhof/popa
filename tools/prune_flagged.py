@@ -19,10 +19,12 @@ if not flags:
 
 lock = json.loads(LOCK.read_text())
 for path in flags:
-    # /assets/photos/<set>/<NN>.jpg
-    parts = path.strip("/").split("/")
-    name, file = parts[-2], parts[-1]
-    state = lock.get(name, {})
+    # /assets/photos/<set>/NN.jpg, or /assets/photos/<set>/<project>/NN.jpg for galleries
+    parts = path.strip("/").split("/")[2:]
+    file = parts[-1]
+    state = lock.get(parts[0], {})
+    if len(parts) == 3:
+        state = next((p for p in state.get("projects", {}).values() if p["slug"] == parts[1]), {})
     key = next((k for k, f in state.get("photos", {}).items() if f == file), None)
     if key is None:
         sys.exit(f"{path} is not in tools/photos.lock.json; run tools/sync_albums.py first")

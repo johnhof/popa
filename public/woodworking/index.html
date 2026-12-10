@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Woodworking — John Hofrichter</title>
+  <meta name="description" content="Woodworking by John Hofrichter.">
+  <meta name="theme-color" content="#393a36">
+  <link rel="icon" href="/assets/shield.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    /* Photos sit on charcoal; yellow is kept for type and the active state. */
+    html { background: var(--ink); color-scheme: dark; }
+    body {
+      min-height: 100svh;
+      color: var(--ground);
+      font: 400 15px/1.4 "Geist", sans-serif;
+    }
+    ::selection { background: var(--yellow); color: var(--ink); }
+    a { text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    img { background: #2f302c; }
+
+    .top {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+      padding: 1.1rem clamp(1.1rem, 4vw, 3rem);
+      background: var(--ink);
+      font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .home { display: inline-flex; align-items: center; gap: 0.55em; font-weight: 600; letter-spacing: 0.32em; }
+    .home i {
+      width: 0.85em; aspect-ratio: 1049 / 1363; background: var(--yellow);
+      -webkit-mask: url("/assets/shield.png") center / contain no-repeat;
+      mask: url("/assets/shield.png") center / contain no-repeat;
+    }
+    .top h1 { color: var(--yellow); }
+    .top a:hover { color: var(--yellow); }
+    .switch { display: flex; gap: 1.1rem; }
+    .switch [aria-current="true"] { color: var(--yellow); }
+
+    main { padding: 0 clamp(1.1rem, 4vw, 3rem) 4rem; }
+    .meta { color: #b9b7ae; font-size: 0.85em; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+
+    /* Empty and error states: say so plainly and offer the way back. */
+    .note { min-height: 60svh; display: grid; place-content: center; text-align: center; gap: 0.9rem; }
+    .note p:first-child { font-size: clamp(1.3rem, 1rem + 1.2vw, 2rem); letter-spacing: -0.01em; }
+    .note a { color: var(--yellow); }
+
+    /* 1. Index: titles as type; hovering one shows its cover on the right. */
+    .index { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; padding-top: 6vh; }
+    .rows { list-style: none; }
+    .rows a { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid #55564f; }
+    .rows li:last-child a { border-bottom: 1px solid #55564f; }
+    .rows .t { font-size: clamp(1.4rem, 1rem + 1.6vw, 2.6rem); letter-spacing: -0.025em; line-height: 1.1; transition: color 0.2s; }
+    .rows a:hover .t, .rows a:focus-visible .t, .rows a.on .t { color: var(--yellow); }
+    .rows .thumb { display: none; }
+    .cover { position: sticky; top: 5rem; height: calc(100svh - 8rem); }
+    .cover img { width: 100%; height: 100%; object-fit: contain; background: none; transition: opacity 0.25s; }
+
+    /* 3. Book: cover cards, then the project as one scrolling column. */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.2rem 1.4rem; padding-top: 4vh; }
+    .cards a { display: grid; gap: 0.7rem; }
+    .cards img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: opacity 0.25s; }
+    .cards a:hover img { opacity: 0.85; }
+    .cards a:hover .t { color: var(--yellow); }
+    .column { display: grid; gap: clamp(1rem, 3vh, 2.5rem); max-width: 68rem; margin: 0 auto; padding-top: 4vh; }
+    .column header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: 1rem; }
+    .column h2 { font-size: clamp(1.6rem, 1.1rem + 2vw, 3rem); letter-spacing: -0.03em; line-height: 1.05; }
+    .column header a { color: var(--yellow); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+    .column img { width: 100%; height: auto; max-height: 92svh; object-fit: contain; background: none; }
+
+    /* 4. Sheet: every photo as a tagged thumbnail. */
+    .sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 11rem), 1fr)); gap: 0.6rem; padding-top: 3vh; }
+    .sheet button { display: grid; gap: 0.35rem; text-align: left; }
+    .sheet img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: opacity 0.2s; }
+    .sheet button:hover img { opacity: 0.8; }
+    .sheet .meta { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* The viewer: one photo fitted on charcoal; left half back, right half on. */
+    .viewer { position: fixed; inset: 0; z-index: 10; display: none; background: var(--ink); touch-action: pan-y; }
+    .viewer.open { display: block; }
+    .viewer img {
+      position: absolute; inset: 3.5rem clamp(0.5rem, 3vw, 2.5rem) 3.5rem;
+      width: calc(100% - 2 * clamp(0.5rem, 3vw, 2.5rem)); height: calc(100% - 7rem);
+      object-fit: contain; background: none; transition: opacity 0.2s;
+    }
+    .viewer img.swapping { opacity: 0; }
+    .viewer .zone { position: absolute; top: 3.5rem; bottom: 3.5rem; width: 50%; }
+    .viewer .prev { left: 0; cursor: w-resize; }
+    .viewer .next { right: 0; cursor: e-resize; }
+    .viewer .bar {
+      position: absolute; left: clamp(1.1rem, 4vw, 3rem); right: clamp(1.1rem, 4vw, 3rem);
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .viewer .bar.head { top: 1.1rem; }
+    .viewer .bar.foot { bottom: 1.1rem; }
+    .viewer .cap { color: var(--yellow); }
+    .viewer .close { display: inline-flex; align-items: center; gap: 0.6em; }
+    .viewer .close svg { width: 1rem; height: 1rem; }
+    .viewer .close:hover { color: var(--yellow); }
+
+    @media (max-width: 760px) {
+      .switch { display: none; }
+      .index { grid-template-columns: 1fr; padding-top: 3vh; }
+      .cover { display: none; }
+      /* No hover on phones: each row carries its own cover. */
+      .rows a { grid-template-columns: 4.5rem 1fr auto; align-items: center; }
+      .rows .thumb { display: block; width: 4.5rem; aspect-ratio: 1; object-fit: cover; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="/"><i aria-hidden="true"></i>HOF</a>
+    <h1>Woodworking</h1>
+    <nav class="switch" aria-label="Gallery style"></nav>
+  </header>
+  <main id="main" aria-live="polite"></main>
+
+  <div class="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div class="bar head"><span class="cap"></span><button class="close" type="button">Close <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <img alt="">
+    <button class="zone prev" type="button" aria-label="Previous photo"></button>
+    <button class="zone next" type="button" aria-label="Next photo"></button>
+    <div class="bar foot"><span class="meta count"></span><span class="meta hint">Click either side, or use the arrow keys</span></div>
+  </div>
+
+  <script>
+    // Four gallery styles over one project list (written by tools/sync_albums.py):
+    // ?style=index (default) | click | book | sheet, and ?project=<slug> to open one.
+    const STYLES = { index: "Index", click: "Click through", book: "Book", sheet: "Contact sheet" };
+    const main = document.getElementById("main");
+    const params = new URLSearchParams(location.search);
+    const style = STYLES[params.get("style")] ? params.get("style") : "index";
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const url = (p = {}) => {
+      const q = new URLSearchParams({ ...(style !== "index" && { style }), ...p });
+      return location.pathname + (q.size ? "?" + q : "");
+    };
+    const plural = (n) => `${n} photo${n === 1 ? "" : "s"}`;
+
+    document.querySelector(".switch").innerHTML = Object.entries(STYLES)
+      .map(([k, v]) => `<a href="${location.pathname}${k === "index" ? "" : "?style=" + k}" aria-current="${k === style}">${v}</a>`).join("");
+
+    // Viewer ------------------------------------------------------------
+    const viewer = document.querySelector(".viewer");
+    const vImg = viewer.querySelector("img");
+    let seq = [], at = 0, opener = null;
+    function show(i) {
+      at = (i + seq.length) % seq.length;
+      const s = seq[at];
+      vImg.classList.add("swapping");
+      vImg.onload = vImg.onerror = () => vImg.classList.remove("swapping");
+      vImg.src = s.src;
+      vImg.alt = `${s.title}, photo ${s.n} of ${s.of}`;
+      viewer.querySelector(".cap").textContent = s.title;
+      viewer.querySelector(".count").textContent = `${s.n} / ${s.of}`;
+      new Image().src = seq[(at + 1) % seq.length].src;
+    }
+    function openViewer(list, i, push) {
+      seq = list; opener = document.activeElement;
+      viewer.classList.add("open");
+      document.body.style.overflow = "hidden";
+      show(i);
+      viewer.querySelector(".close").focus();
+      if (push) history.pushState({ viewer: true }, "", push);
+    }
+    function closeViewer(fromHistory) {
+      if (!viewer.classList.contains("open")) return;
+      viewer.classList.remove("open");
+      document.body.style.overflow = "";
+      opener?.focus?.();
+      if (!fromHistory && history.state?.viewer) history.back();
+    }
+    viewer.querySelector(".prev").onclick = () => show(at - 1);
+    viewer.querySelector(".next").onclick = () => show(at + 1);
+    viewer.querySelector(".close").onclick = () => closeViewer();
+    addEventListener("keydown", (e) => {
+      if (!viewer.classList.contains("open")) return;
+      if (e.key === "ArrowLeft") show(at - 1);
+      if (e.key === "ArrowRight") show(at + 1);
+      if (e.key === "Escape") closeViewer();
+    });
+    let x0 = null;
+    viewer.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") x0 = e.clientX; });
+    viewer.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1));
+    });
+    addEventListener("popstate", () => closeViewer(true));
+
+    const photosOf = (p) => p.photos.map((src, i) => ({ src, title: p.title, slug: p.slug, n: i + 1, of: p.photos.length }));
+
+    // Styles --------------------------------------------------------------
+    function renderIndex(projects) {
+      main.innerHTML = `<section class="index"><ol class="rows">${projects.map((p) => `
+        <li><a href="${url({ project: p.slug })}" data-slug="${p.slug}">
+          <img class="thumb" src="${p.photos[0]}" alt="" loading="lazy">
+          <span class="t">${esc(p.title)}</span><span class="meta">${plural(p.photos.length)}</span>
+        </a></li>`).join("")}</ol>
+        <div class="cover" aria-hidden="true"><img src="${projects[0].photos[0]}" alt=""></div></section>`;
+      const cover = main.querySelector(".cover img");
+      main.querySelectorAll(".rows a").forEach((a) => {
+        const p = projects.find((q) => q.slug === a.dataset.slug);
+        const preview = () => {
+          main.querySelector(".rows a.on")?.classList.remove("on");
+          a.classList.add("on");
+          if (!cover.src.endsWith(p.photos[0])) cover.src = p.photos[0];
+        };
+        a.addEventListener("pointerenter", preview);
+        a.addEventListener("focus", preview);
+        a.addEventListener("click", (e) => { e.preventDefault(); openViewer(photosOf(p), 0, a.href); });
+      });
+      main.querySelector(".rows a")?.classList.add("on");
+    }
+
+    function renderClick(projects) {
+      // Straight into the photos: every project, one after another.
+      const all = projects.flatMap(photosOf);
+      const slug = params.get("project");
+      const start = Math.max(0, all.findIndex((s) => s.slug === slug));
+      main.innerHTML = `<div class="note"><p>${projects.length} project${projects.length === 1 ? "" : "s"}, ${plural(all.length)}.</p><p><button type="button" class="meta">Open the photos</button></p></div>`;
+      main.querySelector("button").onclick = () => openViewer(all, start);
+      viewer.querySelector(".close").onclick = () => { location.href = "/"; };
+      openViewer(all, start);
+    }
+
+    function renderBook(projects) {
+      const slug = params.get("project");
+      const p = projects.find((q) => q.slug === slug);
+      if (p) {
+        main.innerHTML = `<article class="column"><header><h2>${esc(p.title)}</h2><a href="${url()}">All projects</a></header>
+          ${p.photos.map((src, i) => `<img src="${src}" alt="${esc(p.title)}, photo ${i + 1} of ${p.photos.length}" loading="${i < 2 ? "eager" : "lazy"}">`).join("")}
+          <header><span class="meta">${plural(p.photos.length)}</span><a href="${url()}">All projects</a></header></article>`;
+        return;
+      }
+      main.innerHTML = `<section class="cards">${projects.map((q) => `
+        <a href="${url({ project: q.slug })}"><img src="${q.photos[0]}" alt="" loading="lazy">
+          <span class="t">${esc(q.title)}</span><span class="meta">${plural(q.photos.length)}</span></a>`).join("")}</section>`;
+    }
+
+    function renderSheet(projects) {
+      const all = projects.flatMap(photosOf);
+      main.innerHTML = `<section class="sheet">${all.map((s, i) => `
+        <button type="button" data-i="${i}"><img src="${s.src}" alt="${esc(s.title)}, photo ${s.n}" loading="lazy">
+          <span class="meta">${esc(s.title)} · ${s.n}</span></button>`).join("")}</section>`;
+      main.querySelectorAll(".sheet button").forEach((b) => b.onclick = () => openViewer(all, +b.dataset.i, url({ project: all[+b.dataset.i].slug })));
+    }
+
+    function note(lines) {
+      main.innerHTML = `<div class="note">${lines.map((l) => `<p>${l}</p>`).join("")}</div>`;
+    }
+
+    fetch("/assets/photos/woodworking.json", { cache: "no-cache" })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((projects) => {
+        projects = projects.filter((p) => p.photos?.length);
+        if (!projects.length) {
+          note(["Projects are on their way.", `<a href="/">Back to the start</a>`]);
+          return;
+        }
+        ({ index: renderIndex, click: renderClick, book: renderBook, sheet: renderSheet })[style](projects);
+        // ?project= opens that project's photos in the viewer styles.
+        const p = projects.find((q) => q.slug === params.get("project"));
+        if (p && (style === "index" || style === "sheet")) openViewer(photosOf(p), 0);
+      })
+      .catch(() => note(["The projects couldn't be loaded just now.", `<a href="">Try again</a> · <a href="/">Back to the start</a>`]));
+  </script>
+</body>
+</html>

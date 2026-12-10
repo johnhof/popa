@@ -14,10 +14,10 @@ on:
         options: [sync, add album, remove album]
         default: sync
       set:
-        description: Which side of the page (heroes = profiles, projects = woodworking)
+        description: "Where it goes: woodworking = a project in the gallery (one album per project); heroes / projects = the landing page's left / right photos"
         type: choice
-        options: [projects, heroes]
-        default: projects
+        options: [woodworking, heroes, projects]
+        default: woodworking
       url:
         description: Shared album link (for add or remove)
         type: string

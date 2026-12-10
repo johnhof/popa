@@ -96,7 +96,6 @@
       transition: text-decoration-color 0.2s;
     }
     .links a:hover, .links a:focus-visible { text-decoration-color: currentColor; outline: none; }
-    .links .slot { opacity: 0.8; }
 
     /* Crest with the old HOF wordmark beneath it. Two copies are stacked and
        each is clipped to one half, so every part takes the other side's colour. */
@@ -163,11 +162,8 @@
       <div class="hero" aria-hidden="true" data-photos="/assets/photos/projects/" data-count="10"><img src="/assets/photos/projects/01.jpg" alt=""></div>
       <nav class="links" aria-label="Projects">
         <h2>Projects</h2>
-        <a href="#">Woodworking</a>
-        <!-- John: one line per project or section. -->
-        <a href="#" class="slot">[Project]</a>
-        <a href="#" class="slot">[Project]</a>
-        <a href="#" class="slot">[Project]</a>
+        <a href="/woodworking/">Woodworking</a>
+        <!-- The newest gallery projects are added here from woodworking.json; with none, it is just Woodworking. -->
       </nav>
     </section>
     <div class="emblem" role="img" aria-label="The Hofrichter family crest, with HOF beneath it">
@@ -262,6 +258,21 @@
       if (e.key === "ArrowLeft") half.dispatchEvent(new CustomEvent("step", { detail: -1 }));
       if (e.key === "ArrowRight") half.dispatchEvent(new CustomEvent("step", { detail: 1 }));
     });
+
+    // Up to three of the newest woodworking projects join the projects list.
+    // If there are none, or the list can't load, the list is just "Woodworking".
+    fetch("/assets/photos/woodworking.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((projects) => {
+        const nav = document.querySelector(".projects .links");
+        for (const p of projects.filter((q) => q.photos?.length).slice(0, 3)) {
+          const a = document.createElement("a");
+          a.href = `/woodworking/?project=${encodeURIComponent(p.slug)}`;
+          a.textContent = p.title;
+          nav.append(a);
+        }
+      })
+      .catch(() => {});
 
     if (new URLSearchParams(location.search).has("color")) document.body.classList.add("color");
     if (location.hash === "#profiles") halves[0].dispatchEvent(new Event("focusin"));

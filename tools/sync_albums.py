@@ -1,17 +1,23 @@
 """Mirror the shared Google Photos albums in albums.json into the site.
 
-Each set in albums.json (heroes, projects, ...) lists shared-album links. A sync
-fetches every album, downloads photos it has not seen, drops photos that left
-their album, renumbers the set as public/assets/photos/<set>/01.jpg ... and
-updates the matching data-count in public/index.html.
+albums.json holds two kinds of set:
+
+- Rotating sets (heroes, projects): every album's photos are pooled into
+  public/assets/photos/<set>/01.jpg ..., and the matching data-count in
+  public/index.html is updated. These feed the landing page halves.
+- Gallery sets ("kind": "gallery", e.g. woodworking): each album is one
+  project, kept in public/assets/photos/<set>/<slug>/01.jpg ... and titled
+  after the album. public/assets/photos/<set>.json lists the projects for the
+  gallery page and the landing page. A gallery may be empty.
 
 tools/photos.lock.json remembers which Google photo each file came from, and
 which photos were deleted on purpose (flagged in the preview), so a sync never
 brings those back.
 
 Google offers no API for shared albums any more (since 2025-03-31), so this
-reads the public share page. If any album fails or comes back empty, nothing is
-changed: a change on Google's side must never wipe the site.
+reads the public share page. Every album is fetched before anything on disk
+changes; if one fails or comes back empty, nothing is changed, because a change
+on Google's side must never wipe the site.
 
 Usage:
   python3 tools/sync_albums.py                     sync every set
@@ -19,7 +25,7 @@ Usage:
   python3 tools/sync_albums.py remove SET URL      unregister an album, then sync
   python3 tools/sync_albums.py --offline           apply exclusions and renumber only
 """
-import io, json, pathlib, re, sys, urllib.request
+import html as htmllib, io, json, pathlib, re, shutil, sys, urllib.request
 
 from PIL import Image, ImageOps
 
@@ -40,14 +46,17 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
-def album_keys(url):
-    """Photo ids in a shared album, in album order."""
+def album(url):
+    """(title, photo ids in album order) for a shared album."""
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        html = r.read().decode("utf-8", "replace")
-    keys = list(dict.fromkeys(re.findall(r"https://lh3\.googleusercontent\.com/pw/([A-Za-z0-9_-]+)", html)))
+        page = r.read().decode("utf-8", "replace")
+    keys = list(dict.fromkeys(re.findall(r"https://lh3\.googleusercontent\.com/pw/([A-Za-z0-9_-]+)", page)))
     if not keys:
         raise RuntimeError(f"no photos found at {url} (album unshared, or Google changed the page)")
-    return keys
+    m = re.search(r"<title>(.*?)</title>", page, re.S)
+    title = htmllib.unescape(m.group(1)).strip() if m else ""
+    title = re.sub(r"\s*-\s*Google Photos$", "", title) or "Untitled"
+    return title, keys
 
 
 def download(key, dest, source):
@@ -59,24 +68,18 @@ def download(key, dest, source):
     im.save(dest, quality=78, optimize=True, progressive=True, comment=comment.encode())
 
 
-def sync_set(name, urls, state, offline):
-    folder = PHOTOS / name
+def sync_folder(folder, sources, state, offline):
+    """Make folder hold the wanted photos as 01.jpg ...; returns (count, added, dropped).
+
+    sources maps photo id -> album url, in album order (ignored offline)."""
     folder.mkdir(parents=True, exist_ok=True)
-    photos = state.setdefault("photos", {})      # key -> file name
+    photos = state.setdefault("photos", {})      # id -> file name
     excluded = set(state.setdefault("excluded", []))
 
     if offline:
         wanted = [k for k in photos if k not in excluded and (folder / photos[k]).exists()]
-        sources = {}
     else:
-        wanted, sources = [], {}
-        for url in urls:
-            for k in album_keys(url):
-                sources.setdefault(k, url)
-                if k not in wanted and k not in excluded:
-                    wanted.append(k)
-        if not wanted:
-            raise RuntimeError(f"set {name}: every album is empty")
+        wanted = [k for k in sources if k not in excluded]
 
     # Keep the existing order, then append new photos in album order.
     order = [k for k in photos if k in wanted] + [k for k in wanted if k not in photos]
@@ -106,12 +109,63 @@ def sync_set(name, urls, state, offline):
         staged[k].rename(folder / f"{n:02d}.jpg")
         state["photos"][k] = f"{n:02d}.jpg"
     state["excluded"] = sorted(excluded)
+    return len(order), len(added), len(dropped)
 
-    html = PAGE.read_text()
-    new = re.sub(rf'(data-photos="/assets/photos/{re.escape(name)}/" data-count=")\d+(")', rf"\g<1>{len(order)}\2", html)
-    if new != html:
+
+def slugify(title, taken):
+    base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "project"
+    slug, n = base, 2
+    while slug in taken:
+        slug, n = f"{base}-{n}", n + 1
+    return slug
+
+
+def sync_rotating(name, entry, fetched, state, offline):
+    sources = {}
+    for url in entry["albums"]:
+        for k in fetched.get(url, ("", []))[1]:
+            sources.setdefault(k, url)
+    count, added, dropped = sync_folder(PHOTOS / name, sources, state, offline)
+    if not count:
+        raise RuntimeError(f"set {name}: no photos left")
+    page = PAGE.read_text()
+    new = re.sub(rf'(data-photos="/assets/photos/{re.escape(name)}/" data-count=")\d+(")', rf"\g<1>{count}\2", page)
+    if new != page:
         PAGE.write_text(new)
-    print(f"{name}: {len(order)} photos (+{len(added)} new, -{len(dropped)} removed)")
+    print(f"{name}: {count} photos (+{added} new, -{dropped} removed)")
+
+
+def sync_gallery(name, entry, fetched, state, offline):
+    projects = state.setdefault("projects", {})   # album url -> {slug, title, photos, excluded}
+    root = PHOTOS / name
+    root.mkdir(parents=True, exist_ok=True)
+
+    # Albums no longer registered lose their folder.
+    for url in [u for u in projects if u not in entry["albums"]]:
+        shutil.rmtree(root / projects.pop(url)["slug"], ignore_errors=True)
+
+    manifest = []
+    for url in entry["albums"]:
+        p = projects.get(url)
+        if p is None and offline:
+            continue  # never synced yet: needs a fetch for its title and photos
+        if p is None:
+            p = projects[url] = {"slug": slugify(fetched[url][0], {q["slug"] for q in projects.values()})}
+        if not offline:
+            p["title"] = fetched[url][0]
+        sources = {} if offline else {k: url for k in fetched[url][1]}
+        count, added, dropped = sync_folder(root / p["slug"], sources, p, offline)
+        print(f"{name}/{p['slug']}: {count} photos (+{added} new, -{dropped} removed)")
+        if count:
+            manifest.append({
+                "slug": p["slug"],
+                "title": p["title"],
+                "photos": [f"/assets/photos/{name}/{p['slug']}/{n:02d}.jpg" for n in range(1, count + 1)],
+            })
+    # Newest album first.
+    manifest.reverse()
+    save(PHOTOS / f"{name}.json", manifest)
+    print(f"{name}: {len(manifest)} projects")
 
 
 def main(argv):
@@ -124,20 +178,32 @@ def main(argv):
         if len(args) != 3:
             sys.exit(f"usage: {args[0]} SET URL")
         verb, name, url = args
-        albums = registry.setdefault(name, {"albums": []})["albums"]
+        if name not in registry:
+            sys.exit(f"no set named {name}; sets are {', '.join(registry)}")
+        entry = registry[name]
+        albums = entry["albums"]
         if verb == "add":
-            album_keys(url)  # refuse links that do not resolve to photos
+            album(url)  # refuse links that do not resolve to photos
             if url not in albums:
                 albums.append(url)
         elif url in albums:
             albums.remove(url)
         else:
             sys.exit(f"{url} is not registered under {name}")
-        if not albums:
+        if not albums and entry.get("kind") != "gallery":
             sys.exit(f"refusing to leave set {name} with no albums")
 
+    # Fetch every album before touching anything on disk.
+    fetched = {}
+    if not offline:
+        for entry in registry.values():
+            for url in entry["albums"]:
+                if url not in fetched:
+                    fetched[url] = album(url)
+
     for name, entry in registry.items():
-        sync_set(name, entry["albums"], lock.setdefault(name, {}), offline)
+        sync = sync_gallery if entry.get("kind") == "gallery" else sync_rotating
+        sync(name, entry, fetched, lock.setdefault(name, {}), offline)
 
     save(REGISTRY, registry)
     save(LOCK, lock)

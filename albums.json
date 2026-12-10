@@ -8,5 +8,9 @@
     "albums": [
       "https://photos.app.goo.gl/QmyPWpjfXnkZtPyP7"
     ]
+  },
+  "woodworking": {
+    "kind": "gallery",
+    "albums": []
   }
 }
