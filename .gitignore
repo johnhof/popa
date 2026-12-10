@@ -20,3 +20,4 @@ node_modules
 
 # Impeccable review captures
 .impeccable/review/
+__pycache__/
