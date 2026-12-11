@@ -42,6 +42,8 @@
       mask: url("/assets/crest.png") center / contain no-repeat;
     }
     .side a:hover, .side [aria-current] { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+    /* The selected item is underlined in yellow, a little thicker so it shows on off-white. */
+    .side [aria-current] { text-decoration-color: var(--yellow); text-decoration-thickness: 2px; }
 
     main { margin-left: var(--side); padding: 2.2rem clamp(1.5rem, 3vw, 3rem) 5rem 0; }
     h1 { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
