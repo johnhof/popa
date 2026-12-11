@@ -11,265 +11,136 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/site.css">
   <style>
-    /* Two layouts, picked with ?layout= (linked in the sidebar):
-       grid  after Stephen Gill: titled entries in ruled columns, each showing its
-             cover; a click opens the project as a slideshow.
-       list  after Rinko Kawauchi: the sidebar lists the projects and the selected
-             one's photos run down the page in a single column. */
-    :root { --rule: #c9c7bf; --side: 15rem; }
+    /* After Rinko Kawauchi: the projects listed on the left, and on the right a
+       single column of photos. With no project selected the column holds each
+       project's cover; selecting one fills it with that project's photos. */
+    :root { --side: 15rem; }
     html { background: var(--ground); }
     body { color: var(--ink); font: 400 14px/1.45 "Geist", sans-serif; }
     ::selection { background: var(--yellow); color: var(--ink); }
     a { text-decoration: none; }
-    a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-    .u, .side a:hover, .side [aria-current] { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+    a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
     .side {
       position: fixed; top: 0; bottom: 0; left: 0; width: var(--side); overflow-y: auto;
-      display: flex; flex-direction: column; gap: 1.8rem;
       padding: 2.2rem 2rem;
     }
-    .home { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
-    .home i {
-      height: 2.1rem; aspect-ratio: 1833 / 2568; background: var(--ink);
-      -webkit-mask: url("/assets/crest.png") center / contain no-repeat;
-      mask: url("/assets/crest.png") center / contain no-repeat;
-    }
-    .side ul { list-style: none; display: grid; gap: 0.2rem; font-size: 15px; }
-    .side h2 { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); margin-bottom: 0.45rem; }
-    .layouts { display: flex; gap: 0.9rem; font-size: 13px; }
-    .layouts a { color: var(--soft); }
-    .layouts [aria-current] { color: var(--ink); font-weight: 600; }
-    .side .small { margin-top: auto; font-size: 11px; color: var(--soft); }
-    /* The project list belongs to the list layout only. */
-    .projects-nav { display: none; }
-    .layout-list .projects-nav { display: block; }
-    .projects-nav [aria-current] { font-weight: 600; }
+    .side h2 { font-size: 15px; font-weight: 600; margin-bottom: 0.7rem; }
+    .side ul { list-style: none; display: grid; gap: 0.25rem; font-size: 15px; }
+    .side a:hover, .side [aria-current] { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
 
     main { margin-left: var(--side); padding: 2.2rem clamp(1.5rem, 3vw, 3rem) 5rem 0; }
     h1 { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
-    .lede { margin: 0.9rem 0 2.6rem; color: var(--soft); }
-
-    /* Grid: each entry has a hairline on its left, except the first in a row. */
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .entry { display: grid; align-content: start; gap: 0.9rem; padding: 0 clamp(1.2rem, 2.2vw, 2.4rem) 3.6rem; border-left: 1px solid var(--rule); }
-    .entry:nth-child(3n + 1) { border-left: 0; padding-left: 0; }
-    .entry h2 { font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
-    .entry img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e4e2db; transition: opacity 0.25s; }
-    .entry:hover img { opacity: 0.88; }
-    .entry:hover h2 { text-decoration-thickness: 2px; }
-
-    /* List: the selected project as one column of photos. */
+    .count { color: var(--soft); margin: 0.2rem 0 1.4rem; }
     .column { display: grid; gap: clamp(0.8rem, 1.6vw, 1.4rem); max-width: 60rem; }
     .column img { width: 100%; height: auto; max-height: 92svh; object-fit: contain; object-position: left top; }
-    .column .count { color: var(--soft); margin: -1.8rem 0 2rem; }
 
-    .note { display: grid; gap: 0.6rem; padding: 4rem 0; }
+    /* Covers: hovering lays a light charcoal veil over the photo with the title in the middle. */
+    .cover { position: relative; display: block; width: fit-content; max-width: 100%; }
+    .cover img { display: block; }
+    .cover::after {
+      content: ""; position: absolute; inset: 0;
+      background: rgb(57 58 54 / 0.5); opacity: 0; transition: opacity 0.3s ease-out;
+    }
+    .cover span {
+      position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 1rem;
+      color: var(--ground); text-align: center;
+      font-size: clamp(1.4rem, 1rem + 1.8vw, 2.6rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1;
+      opacity: 0; transition: opacity 0.3s ease-out;
+    }
+    .cover:hover::after, .cover:focus-visible::after,
+    .cover:hover span, .cover:focus-visible span { opacity: 1; }
+    /* Touch screens cannot hover, so the titles always show there. */
+    @media (hover: none) {
+      .cover::after { opacity: 0.85; }
+      .cover span { opacity: 1; }
+    }
+
+    .note { display: grid; gap: 0.6rem; padding: 2rem 0; }
     .note p:first-child { font-size: 20px; letter-spacing: -0.01em; }
     .note a { text-decoration: underline; text-underline-offset: 0.25em; }
 
-    /* Slideshow (grid layout): one photo fitted on the page; left half back, right half on. */
-    .viewer { position: fixed; inset: 0; z-index: 10; display: none; background: var(--ground); touch-action: pan-y; }
-    .viewer.open { display: block; }
-    .viewer img {
-      position: absolute; top: 4.2rem; bottom: 4.2rem; left: clamp(0.5rem, 4vw, 4rem); right: clamp(0.5rem, 4vw, 4rem);
-      width: calc(100% - 2 * clamp(0.5rem, 4vw, 4rem)); height: calc(100% - 8.4rem);
-      object-fit: contain; transition: opacity 0.2s;
-    }
-    .viewer img.swapping { opacity: 0; }
-    .viewer .zone { position: absolute; top: 4.2rem; bottom: 4.2rem; width: 50%; }
-    .viewer .prev { left: 0; cursor: w-resize; }
-    .viewer .next { right: 0; cursor: e-resize; }
-    .viewer .zone:focus-visible { outline: none; }
-    .viewer .bar {
-      position: absolute; left: clamp(1rem, 4vw, 4rem); right: clamp(1rem, 4vw, 4rem);
-      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-    }
-    .viewer .head { top: 1.4rem; }
-    .viewer .foot { bottom: 1.4rem; color: var(--soft); font-size: 12px; }
-    .viewer .cap { font-weight: 600; font-size: 15px; }
-    .viewer .count { font-variant-numeric: tabular-nums; }
-    .viewer .close { display: inline-flex; align-items: center; gap: 0.5em; font-size: 13px; }
-    .viewer .close svg { width: 1rem; height: 1rem; }
-    .viewer .close:hover { text-decoration: underline; text-underline-offset: 0.25em; }
-
-    @media (max-width: 1100px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .entry:nth-child(3n + 1) { border-left: 1px solid var(--rule); padding-left: clamp(1.2rem, 2.2vw, 2.4rem); }
-      .entry:nth-child(2n + 1) { border-left: 0; padding-left: 0; }
-    }
     @media (max-width: 720px) {
-      /* Phones: the sidebar becomes a top section and everything is one column. */
-      .side { position: static; width: auto; overflow: visible; gap: 1.1rem; padding: 1.2rem 1.25rem 0.4rem; }
-      .side .profiles, .side .small { display: none; }
-      .side .site ul { display: flex; gap: 1rem; font-size: 14px; }
-      .layout-list .projects-nav ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; }
+      /* Phones: the project list sits above the column. */
+      .side { position: static; width: auto; overflow: visible; padding: 1.2rem 1.25rem 0.2rem; }
+      .side ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; }
       main { margin-left: 0; padding: 1rem 1.25rem 4rem; }
-      .lede { margin-bottom: 1.6rem; }
-      .grid { grid-template-columns: 1fr; }
-      .entry, .entry:nth-child(n) { border-left: 0; padding: 0 0 2.4rem; }
       .column img { max-height: none; }
-      .viewer .foot .hint { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
   <aside class="side">
-    <a class="home" href="/"><i aria-hidden="true"></i>John Hofrichter</a>
-    <nav class="site" aria-label="Site">
-      <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/woodworking/" aria-current="page">Woodworking</a></li>
-      </ul>
-    </nav>
-    <nav class="projects-nav" aria-label="Projects">
-      <h2>Projects</h2>
+    <nav aria-label="Projects">
+      <h2><a href="/woodworking/">Projects</a></h2>
       <ul></ul>
     </nav>
-    <nav aria-label="Layout">
-      <h2>Layout</h2>
-      <div class="layouts"></div>
-    </nav>
-    <nav class="profiles" aria-label="Profiles">
-      <ul>
-        <li><a href="https://linkedin.com/in/johnhofrichter">LinkedIn</a></li>
-        <li><a href="https://github.com/johnhof">GitHub</a></li>
-        <li><a href="https://www.instagram.com/john.hofrichter/">Instagram</a></li>
-        <li><a href="mailto:john.hofrichter@gmail.com">Email</a></li>
-      </ul>
-    </nav>
-    <p class="small">&copy; 2026 John Hofrichter</p>
   </aside>
 
   <main>
     <h1>Woodworking</h1>
-    <p class="lede">Click a project to see its photos.</p>
+    <p class="count"></p>
     <div id="work" aria-live="polite"></div>
   </main>
 
-  <div class="viewer" role="dialog" aria-modal="true" aria-label="Photos">
-    <div class="bar head"><span class="cap"></span><button class="close" type="button">Close <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <img alt="">
-    <button class="zone prev" type="button" aria-label="Previous photo"></button>
-    <button class="zone next" type="button" aria-label="Next photo"></button>
-    <div class="bar foot"><span class="count"></span><span class="hint">Click either side, or use the arrow keys</span></div>
-  </div>
-
   <script>
     // Projects come from woodworking.json, written by tools/sync_albums.py.
-    // ?layout=grid|list picks the layout; ?project=<slug> opens or selects one.
+    // /woodworking/ shows every project's cover; ?project=<slug> shows one project.
     const work = document.getElementById("work");
-    const params = new URLSearchParams(location.search);
-    const layout = params.get("layout") === "list" ? "list" : "grid";
-    document.body.classList.add(`layout-${layout}`);
+    const nav = document.querySelector(".side ul");
     const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const href = (p = {}) => {
-      const q = new URLSearchParams({ ...(layout === "list" && { layout }), ...p });
-      return location.pathname + (q.size ? "?" + q : "");
-    };
+    const link = (slug) => (slug ? `?project=${encodeURIComponent(slug)}` : location.pathname);
+    const photos = (n) => `${n} photo${n === 1 ? "" : "s"}`;
+    let projects = [];
 
-    // Layout switch: keeps the selected project when there is one.
-    document.querySelector(".layouts").innerHTML = [["grid", "Grid"], ["list", "List"]].map(([k, v]) => {
-      const q = new URLSearchParams({ ...(k === "list" && { layout: k }), ...(params.get("project") && { project: params.get("project") }) });
-      return `<a href="${location.pathname}${q.size ? "?" + q : ""}"${k === layout ? ' aria-current="page"' : ""}>${v}</a>`;
-    }).join("");
+    function render(slug) {
+      const p = projects.find((q) => q.slug === slug);
+      nav.querySelectorAll("a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.slug === p?.slug));
+      document.querySelector(".side h2 a").toggleAttribute("aria-current", !p);
+      if (!p) {
+        document.querySelector("h1").textContent = "Woodworking";
+        document.querySelector(".count").textContent = `${projects.length} project${projects.length === 1 ? "" : "s"}`;
+        document.title = "Woodworking — John Hofrichter";
+        work.innerHTML = `<div class="column">${projects.map((q, i) => `
+          <a class="cover" href="${link(q.slug)}" data-slug="${q.slug}">
+            <img src="${q.photos[0]}" alt="${esc(q.title)}" loading="${i < 2 ? "eager" : "lazy"}"><span aria-hidden="true">${esc(q.title)}</span>
+          </a>`).join("")}</div>`;
+        work.querySelectorAll(".cover").forEach(hook);
+        return;
+      }
+      document.querySelector("h1").textContent = p.title;
+      document.querySelector(".count").textContent = photos(p.photos.length);
+      document.title = `${p.title} — Woodworking — John Hofrichter`;
+      work.innerHTML = `<div class="column">${p.photos.map((src, i) =>
+        `<img src="${src}" alt="${esc(p.title)}, photo ${i + 1} of ${p.photos.length}" loading="${i < 2 ? "eager" : "lazy"}">`).join("")}</div>`;
+    }
 
-    // Slideshow (grid layout) ------------------------------------------------
-    const viewer = document.querySelector(".viewer");
-    const vImg = viewer.querySelector("img");
-    let project = null, at = 0, opener = null;
-    function show(i) {
-      const n = project.photos.length;
-      at = (i + n) % n;
-      vImg.classList.add("swapping");
-      vImg.onload = vImg.onerror = () => vImg.classList.remove("swapping");
-      vImg.src = project.photos[at];
-      vImg.alt = `${project.title}, photo ${at + 1} of ${n}`;
-      viewer.querySelector(".count").textContent = `${at + 1} / ${n}`;
-      new Image().src = project.photos[(at + 1) % n];
-    }
-    function open(p, push) {
-      project = p; opener = document.activeElement;
-      viewer.querySelector(".cap").textContent = p.title;
-      viewer.classList.add("open");
-      document.body.style.overflow = "hidden";
-      show(0);
-      viewer.querySelector(".close").focus();
-      if (push) history.pushState({ viewer: true }, "", href({ project: p.slug }));
-    }
-    function close(fromHistory) {
-      if (!viewer.classList.contains("open")) return;
-      viewer.classList.remove("open");
-      document.body.style.overflow = "";
-      opener?.focus?.();
-      if (fromHistory) return;
-      if (history.state?.viewer) history.back();
-      else history.replaceState(null, "", href());
-    }
-    viewer.querySelector(".prev").onclick = () => show(at - 1);
-    viewer.querySelector(".next").onclick = () => show(at + 1);
-    viewer.querySelector(".close").onclick = () => close();
-    addEventListener("keydown", (e) => {
-      if (!viewer.classList.contains("open")) return;
-      if (e.key === "ArrowLeft") show(at - 1);
-      if (e.key === "ArrowRight") show(at + 1);
-      if (e.key === "Escape") close();
-    });
-    let x0 = null;
-    viewer.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") x0 = e.clientX; });
-    viewer.addEventListener("pointerup", (e) => {
-      if (x0 === null) return;
-      const dx = e.clientX - x0; x0 = null;
-      if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1));
-    });
-
-    // Layouts ----------------------------------------------------------------
-    function renderGrid(projects) {
-      work.innerHTML = `<div class="grid">${projects.map((p) => `
-        <a class="entry" href="${href({ project: p.slug })}" data-slug="${p.slug}">
-          <h2>${esc(p.title)}</h2>
-          <img src="${p.photos[0]}" alt="" loading="lazy">
-        </a>`).join("")}</div>`;
-      work.querySelectorAll(".entry").forEach((a) => a.addEventListener("click", (e) => {
+    // Links swap the column in place; the back button walks back through them.
+    function hook(a) {
+      a.addEventListener("click", (e) => {
         e.preventDefault();
-        open(projects.find((p) => p.slug === a.dataset.slug), true);
-      }));
-      const p = projects.find((q) => q.slug === params.get("project"));
-      if (p) open(p);
-      addEventListener("popstate", () => close(true));
+        history.pushState(null, "", link(a.dataset.slug));
+        render(a.dataset.slug);
+        scrollTo(0, 0);
+      });
     }
-
-    function renderList(projects) {
-      const nav = document.querySelector(".projects-nav ul");
-      nav.innerHTML = projects.map((p) => `<li><a href="${href({ project: p.slug })}" data-slug="${p.slug}">${esc(p.title)}</a></li>`).join("");
-      document.querySelector(".lede").hidden = true;
-      const select = (slug, push) => {
-        const p = projects.find((q) => q.slug === slug) || projects[0];
-        nav.querySelectorAll("a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.slug === p.slug));
-        document.querySelector("h1").textContent = p.title;
-        document.title = `${p.title} — Woodworking — John Hofrichter`;
-        work.innerHTML = `<p class="count">${p.photos.length} photo${p.photos.length === 1 ? "" : "s"}</p><div class="column">${p.photos.map((src, i) =>
-          `<img src="${src}" alt="${esc(p.title)}, photo ${i + 1} of ${p.photos.length}" loading="${i < 2 ? "eager" : "lazy"}">`).join("")}</div>`;
-        if (push) { history.pushState({ slug: p.slug }, "", href({ project: p.slug })); scrollTo(0, 0); }
-      };
-      nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); select(a.dataset.slug, true); }));
-      addEventListener("popstate", () => select(new URLSearchParams(location.search).get("project")));
-      select(params.get("project"));
-    }
+    addEventListener("popstate", () => render(new URLSearchParams(location.search).get("project")));
 
     const note = (lines) => {
-      document.querySelector(".lede").hidden = true;
+      document.querySelector(".count").textContent = "";
       work.innerHTML = `<div class="note">${lines.map((l) => `<p>${l}</p>`).join("")}</div>`;
     };
 
     fetch("/assets/photos/woodworking.json", { cache: "no-cache" })
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then((projects) => {
-        projects = projects.filter((p) => p.photos?.length);
+      .then((list) => {
+        projects = list.filter((p) => p.photos?.length);
         if (!projects.length) { note(["Projects are on their way.", `<a href="/">Back to the start</a>`]); return; }
-        (layout === "list" ? renderList : renderGrid)(projects);
+        nav.innerHTML = projects.map((p) => `<li><a href="${link(p.slug)}" data-slug="${p.slug}">${esc(p.title)}</a></li>`).join("");
+        nav.querySelectorAll("a").forEach(hook);
+        hook(document.querySelector(".side h2 a")); // no data-slug: back to the covers
+        render(new URLSearchParams(location.search).get("project"));
       })
       .catch(() => note(["The projects couldn't be loaded just now.", `<a href="">Try again</a> · <a href="/">Back to the start</a>`]));
   </script>

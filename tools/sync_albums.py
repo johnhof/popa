@@ -29,6 +29,8 @@ import html as htmllib, io, json, pathlib, re, shutil, sys, urllib.request
 
 from PIL import Image, ImageOps
 
+from strip_metadata import strip
+
 REPO = pathlib.Path(__file__).resolve().parent.parent
 REGISTRY = REPO / "albums.json"
 LOCK = REPO / "tools" / "photos.lock.json"
@@ -59,13 +61,14 @@ def album(url):
     return title, keys
 
 
-def download(key, dest, source):
+def download(key, dest, source):  # source is kept for error messages only
     url = f"https://lh3.googleusercontent.com/pw/{key}=w2400-h2400"
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
         im = ImageOps.exif_transpose(Image.open(io.BytesIO(r.read()))).convert("RGB")
     im.thumbnail((LONG_EDGE, LONG_EDGE))
-    comment = f"John Hofrichter's own photograph, from the shared album {source}; resized, not generated."
-    im.save(dest, quality=78, optimize=True, progressive=True, comment=comment.encode())
+    im.save(dest, "JPEG", quality=78, optimize=True, progressive=True)
+    # No location, date, camera or album link may leave with the photo.
+    strip(dest)
 
 
 def sync_folder(folder, sources, state, offline):

@@ -1,8 +1,7 @@
 """Serve public/ on the LAN for previewing, telling browsers never to cache.
 
 Pages get preview-only tools injected (tools/dev/*.js), which never ship to
-Firebase: an X to flag photos (saved to tools/flagged.txt) and a panel of
-sliders for the yellow and the washes (saved to tools/tuning.json).
+Firebase: an X to flag photos, saved to tools/flagged.txt.
 
 Usage: python3 tools/serve.py [port]   (default 8765, all interfaces, IPv4 and IPv6)
 """
@@ -11,14 +10,7 @@ import functools, http.server, json, pathlib, socket, sys
 TOOLS = pathlib.Path(__file__).resolve().parent
 ROOT = TOOLS.parent / "public"
 FLAGS = TOOLS / "flagged.txt"
-TUNING = TOOLS / "tuning.json"
-# Slider variables and their allowed ranges.
-KNOBS = {
-    "--yellow-l": (0.6, 1.0), "--yellow-c": (0.0, 0.25), "--yellow-h": (60.0, 130.0),
-    "--yellow-wash": (0.0, 1.0),
-    "--charcoal-wash": (0.0, 1.0), "--photo-gray": (0.0, 1.0),
-}
-INJECT = b'<script src="/__dev/flag.js"></script>\n<script src="/__dev/tune.js"></script>\n</body>'
+INJECT = b'<script src="/__dev/flag.js"></script>\n</body>'
 
 
 def read_flags():
@@ -39,10 +31,8 @@ class Preview(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0].split("#")[0]
-        if path in ("/__dev/flag.js", "/__dev/tune.js"):
+        if path == "/__dev/flag.js":
             return self.send_body((TOOLS / "dev" / path.rsplit("/", 1)[1]).read_bytes(), "text/javascript")
-        if path == "/__dev/tune":
-            return self.send_body(TUNING.read_bytes() if TUNING.exists() else b"{}", "application/json")
         if path == "/__dev/flags":
             return self.send_body(json.dumps(read_flags()).encode(), "application/json")
         file = pathlib.Path(self.translate_path(path))
@@ -54,11 +44,6 @@ class Preview(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-        if self.path == "/__dev/tune":
-            # Only the known knobs, clamped to their ranges.
-            values = {k: round(min(hi, max(lo, float(body[k]))), 3) for k, (lo, hi) in KNOBS.items() if k in body}
-            TUNING.write_text(json.dumps(values, indent=2) + "\n")
-            return self.send_body(json.dumps(values).encode(), "application/json")
         if self.path != "/__dev/flag":
             return self.send_error(404)
         path = str(body.get("path", ""))
