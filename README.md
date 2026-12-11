@@ -96,7 +96,9 @@ Pushes deploy automatically (`.github/workflows/`):
 - **`master`** deploys the live site.
 - **Any other branch** deploys to its own preview address, named after the
   branch, e.g. `popa-40225--crest-redesign-<hash>.web.app`. The address is in
-  that run's summary on the Actions tab, and lasts 30 days from the last push.
+  that run's summary, as a "Preview ready" notice on the commit, and under
+  **Deployments** on the repo page (and "View deployment" on its pull request).
+  It stays the same for every push, and lasts 30 days from the last push.
 
 Both use the `FIREBASE_SERVICE_ACCOUNT_POPA_40225` repository secret, a
 Firebase service-account key. The account needs the Firebase Hosting Admin,

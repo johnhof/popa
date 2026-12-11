@@ -1,7 +1,8 @@
 # Every push to a branch other than master deploys that branch to its own
 # Firebase preview channel, named after the branch (crest-redesign ->
 # popa-40225--crest-redesign-<hash>.web.app). The live site is untouched.
-# Each push resets the 30-day expiry. The URL is in the run's summary.
+# Each push resets the 30-day expiry. The link shows in the run summary, as a
+# notice on the commit, and under Deployments on the repo page.
 name: Deploy branch preview
 on:
   push:
@@ -10,6 +11,11 @@ on:
 jobs:
   preview:
     runs-on: ubuntu-latest
+    # Each branch is a GitHub environment, so its preview link shows under
+    # Deployments on the repo page and as "View deployment" on its pull request.
+    environment:
+      name: preview/${{ github.ref_name }}
+      url: ${{ steps.deploy.outputs.details_url }}
     steps:
       - uses: actions/checkout@v4
       # Channel ids allow lowercase letters, digits and hyphens only.
@@ -25,6 +31,16 @@ jobs:
           projectId: popa-40225
           channelId: ${{ steps.channel.outputs.id }}
           expires: 30d
-      - name: Write preview URL to the run summary
+      - name: Show the preview link
+        env:
+          URL: ${{ steps.deploy.outputs.details_url }}
+          EXPIRES: ${{ steps.deploy.outputs.expire_time }}
         run: |
-          echo "Preview: ${{ steps.deploy.outputs.details_url }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Preview ready::$URL"
+          {
+            echo "## Preview of \`$GITHUB_REF_NAME\`"
+            echo
+            echo "**[$URL]($URL)**"
+            echo
+            echo "Same address for every push to this branch. Expires $EXPIRES unless pushed again."
+          } >> "$GITHUB_STEP_SUMMARY"
