@@ -5,206 +5,217 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Woodworking — John Hofrichter</title>
   <meta name="description" content="Woodworking by John Hofrichter.">
-  <meta name="theme-color" content="#393a36">
+  <meta name="theme-color" content="#f4f3ef">
   <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
   <link rel="icon" href="/assets/favicon-512.png" sizes="512x512">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/site.css">
   <style>
-    /* Photos sit on charcoal; yellow is kept for type and the active state. */
-    html { background: var(--ink); color-scheme: dark; }
-    body {
-      min-height: 100svh;
-      color: var(--ground);
-      font: 400 15px/1.4 "Geist", sans-serif;
-    }
+    /* Two layouts, picked with ?layout= (linked in the sidebar):
+       grid  after Stephen Gill: titled entries in ruled columns, each showing its
+             cover; a click opens the project as a slideshow.
+       list  after Rinko Kawauchi: the sidebar lists the projects and the selected
+             one's photos run down the page in a single column. */
+    :root { --rule: #c9c7bf; --side: 15rem; }
+    html { background: var(--ground); }
+    body { color: var(--ink); font: 400 14px/1.45 "Geist", sans-serif; }
     ::selection { background: var(--yellow); color: var(--ink); }
     a { text-decoration: none; }
-    a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
     button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-    img { background: #2f302c; }
+    .u, .side a:hover, .side [aria-current] { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
 
-    .top {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-      padding: 1.1rem clamp(1.1rem, 4vw, 3rem);
-      background: var(--ink);
-      font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    .side {
+      position: fixed; top: 0; bottom: 0; left: 0; width: var(--side); overflow-y: auto;
+      display: flex; flex-direction: column; gap: 1.8rem;
+      padding: 2.2rem 2rem;
     }
-    .home { display: inline-flex; align-items: center; gap: 0.55em; font-weight: 600; letter-spacing: 0.32em; }
+    .home { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
     .home i {
-      height: 1.6em; aspect-ratio: 1833 / 2568; background: var(--yellow);
+      height: 2.1rem; aspect-ratio: 1833 / 2568; background: var(--ink);
       -webkit-mask: url("/assets/crest.png") center / contain no-repeat;
       mask: url("/assets/crest.png") center / contain no-repeat;
     }
-    .top h1 { color: var(--yellow); }
-    .top a:hover { color: var(--yellow); }
-    /* Style picker: a floating bar of four buttons, above everything, so it can't be missed. */
-    .styles {
-      position: fixed; left: 50%; bottom: 1rem; z-index: 30; translate: -50% 0;
-      display: flex; align-items: center; gap: 0.25rem; padding: 0.3rem;
-      background: rgb(30 30 28 / 0.92); border: 1px solid #5a5b54; border-radius: 999px;
-      box-shadow: 0 6px 24px rgb(0 0 0 / 0.4);
-      font-size: 12px; letter-spacing: 0.06em; white-space: nowrap;
-    }
-    .styles .label { padding: 0 0.5rem 0 0.7rem; color: #b9b7ae; text-transform: uppercase; font-size: 10px; letter-spacing: 0.14em; }
-    .styles a { padding: 0.45rem 0.85rem; border-radius: 999px; color: var(--ground); transition: background-color 0.2s, color 0.2s; }
-    .styles a:hover { background: #4a4b45; }
-    .styles a[aria-current="page"] { background: var(--yellow); color: var(--ink); font-weight: 600; }
+    .side ul { list-style: none; display: grid; gap: 0.2rem; font-size: 15px; }
+    .side h2 { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); margin-bottom: 0.45rem; }
+    .layouts { display: flex; gap: 0.9rem; font-size: 13px; }
+    .layouts a { color: var(--soft); }
+    .layouts [aria-current] { color: var(--ink); font-weight: 600; }
+    .side .small { margin-top: auto; font-size: 11px; color: var(--soft); }
+    /* The project list belongs to the list layout only. */
+    .projects-nav { display: none; }
+    .layout-list .projects-nav { display: block; }
+    .projects-nav [aria-current] { font-weight: 600; }
 
-    main { padding: 0 clamp(1.1rem, 4vw, 3rem) 6rem; }
-    .meta { color: #b9b7ae; font-size: 0.85em; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+    main { margin-left: var(--side); padding: 2.2rem clamp(1.5rem, 3vw, 3rem) 5rem 0; }
+    h1 { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
+    .lede { margin: 0.9rem 0 2.6rem; color: var(--soft); }
 
-    /* Empty and error states: say so plainly and offer the way back. */
-    .note { min-height: 60svh; display: grid; place-content: center; text-align: center; gap: 0.9rem; }
-    .note p:first-child { font-size: clamp(1.3rem, 1rem + 1.2vw, 2rem); letter-spacing: -0.01em; }
-    .note a { color: var(--yellow); }
+    /* Grid: each entry has a hairline on its left, except the first in a row. */
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .entry { display: grid; align-content: start; gap: 0.9rem; padding: 0 clamp(1.2rem, 2.2vw, 2.4rem) 3.6rem; border-left: 1px solid var(--rule); }
+    .entry:nth-child(3n + 1) { border-left: 0; padding-left: 0; }
+    .entry h2 { font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+    .entry img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e4e2db; transition: opacity 0.25s; }
+    .entry:hover img { opacity: 0.88; }
+    .entry:hover h2 { text-decoration-thickness: 2px; }
 
-    /* 1. Index: titles as type; hovering one shows its cover on the right. */
-    .index { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; padding-top: 6vh; }
-    .rows { list-style: none; }
-    .rows a { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid #55564f; }
-    .rows li:last-child a { border-bottom: 1px solid #55564f; }
-    .rows .t { font-size: clamp(1.4rem, 1rem + 1.6vw, 2.6rem); letter-spacing: -0.025em; line-height: 1.1; transition: color 0.2s; }
-    .rows a:hover .t, .rows a:focus-visible .t, .rows a.on .t { color: var(--yellow); }
-    .rows .thumb { display: none; }
-    .cover { position: sticky; top: 5rem; height: calc(100svh - 8rem); }
-    .cover img { width: 100%; height: 100%; object-fit: contain; background: none; transition: opacity 0.25s; }
+    /* List: the selected project as one column of photos. */
+    .column { display: grid; gap: clamp(0.8rem, 1.6vw, 1.4rem); max-width: 60rem; }
+    .column img { width: 100%; height: auto; max-height: 92svh; object-fit: contain; object-position: left top; }
+    .column .count { color: var(--soft); margin: -1.8rem 0 2rem; }
 
-    /* 3. Book: cover cards, then the project as one scrolling column. */
-    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.2rem 1.4rem; padding-top: 4vh; }
-    .cards a { display: grid; gap: 0.7rem; }
-    .cards img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: opacity 0.25s; }
-    .cards a:hover img { opacity: 0.85; }
-    .cards a:hover .t { color: var(--yellow); }
-    .column { display: grid; gap: clamp(1rem, 3vh, 2.5rem); max-width: 68rem; margin: 0 auto; padding-top: 4vh; }
-    .column header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: 1rem; }
-    .column h2 { font-size: clamp(1.6rem, 1.1rem + 2vw, 3rem); letter-spacing: -0.03em; line-height: 1.05; }
-    .column header a { color: var(--yellow); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
-    .column img { width: 100%; height: auto; max-height: 92svh; object-fit: contain; background: none; }
+    .note { display: grid; gap: 0.6rem; padding: 4rem 0; }
+    .note p:first-child { font-size: 20px; letter-spacing: -0.01em; }
+    .note a { text-decoration: underline; text-underline-offset: 0.25em; }
 
-    /* 4. Sheet: every photo as a tagged thumbnail. */
-    .sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 11rem), 1fr)); gap: 0.6rem; padding-top: 3vh; }
-    .sheet button { display: grid; gap: 0.35rem; text-align: left; }
-    .sheet img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: opacity 0.2s; }
-    .sheet button:hover img { opacity: 0.8; }
-    .sheet .meta { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    /* The viewer: one photo fitted on charcoal; left half back, right half on. */
-    .viewer { position: fixed; inset: 0; z-index: 10; display: none; background: var(--ink); touch-action: pan-y; }
+    /* Slideshow (grid layout): one photo fitted on the page; left half back, right half on. */
+    .viewer { position: fixed; inset: 0; z-index: 10; display: none; background: var(--ground); touch-action: pan-y; }
     .viewer.open { display: block; }
     .viewer img {
-      position: absolute; inset: 6.3rem clamp(0.5rem, 3vw, 2.5rem) 6.6rem;
-      width: calc(100% - 2 * clamp(0.5rem, 3vw, 2.5rem)); height: calc(100% - 12.9rem);
-      object-fit: contain; background: none; transition: opacity 0.2s;
+      position: absolute; top: 4.2rem; bottom: 4.2rem; left: clamp(0.5rem, 4vw, 4rem); right: clamp(0.5rem, 4vw, 4rem);
+      width: calc(100% - 2 * clamp(0.5rem, 4vw, 4rem)); height: calc(100% - 8.4rem);
+      object-fit: contain; transition: opacity 0.2s;
     }
     .viewer img.swapping { opacity: 0; }
-    .viewer .zone { position: absolute; top: 6.3rem; bottom: 4.6rem; width: 50%; }
+    .viewer .zone { position: absolute; top: 4.2rem; bottom: 4.2rem; width: 50%; }
     .viewer .prev { left: 0; cursor: w-resize; }
     .viewer .next { right: 0; cursor: e-resize; }
-    /* The halves are click targets; arrow keys work without focusing them, so no ring. */
     .viewer .zone:focus-visible { outline: none; }
     .viewer .bar {
-      position: absolute; left: clamp(1.1rem, 4vw, 3rem); right: clamp(1.1rem, 4vw, 3rem);
+      position: absolute; left: clamp(1rem, 4vw, 4rem); right: clamp(1rem, 4vw, 4rem);
       display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-      font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
     }
-    .viewer .bar.head { top: 3.9rem; }
-    .viewer .bar.foot { bottom: 4.6rem; }
-    .viewer .cap { color: var(--yellow); }
-    .viewer .close { display: inline-flex; align-items: center; gap: 0.6em; }
+    .viewer .head { top: 1.4rem; }
+    .viewer .foot { bottom: 1.4rem; color: var(--soft); font-size: 12px; }
+    .viewer .cap { font-weight: 600; font-size: 15px; }
+    .viewer .count { font-variant-numeric: tabular-nums; }
+    .viewer .close { display: inline-flex; align-items: center; gap: 0.5em; font-size: 13px; }
     .viewer .close svg { width: 1rem; height: 1rem; }
-    .viewer .close:hover { color: var(--yellow); }
+    .viewer .close:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
-    @media (max-width: 760px) {
-      .styles .label { display: none; }
-      .styles a { padding: 0.45rem 0.7rem; }
-      .index { grid-template-columns: 1fr; padding-top: 3vh; }
-      .cover { display: none; }
-      /* No hover on phones: each row carries its own cover. */
-      .rows a { grid-template-columns: 4.5rem 1fr auto; align-items: center; }
-      .rows .thumb { display: block; width: 4.5rem; aspect-ratio: 1; object-fit: cover; }
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .entry:nth-child(3n + 1) { border-left: 1px solid var(--rule); padding-left: clamp(1.2rem, 2.2vw, 2.4rem); }
+      .entry:nth-child(2n + 1) { border-left: 0; padding-left: 0; }
+    }
+    @media (max-width: 720px) {
+      /* Phones: the sidebar becomes a top section and everything is one column. */
+      .side { position: static; width: auto; overflow: visible; gap: 1.1rem; padding: 1.2rem 1.25rem 0.4rem; }
+      .side .profiles, .side .small { display: none; }
+      .side .site ul { display: flex; gap: 1rem; font-size: 14px; }
+      .layout-list .projects-nav ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; }
+      main { margin-left: 0; padding: 1rem 1.25rem 4rem; }
+      .lede { margin-bottom: 1.6rem; }
+      .grid { grid-template-columns: 1fr; }
+      .entry, .entry:nth-child(n) { border-left: 0; padding: 0 0 2.4rem; }
+      .column img { max-height: none; }
+      .viewer .foot .hint { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
-  <header class="top">
-    <a class="home" href="/"><i aria-hidden="true"></i>HOF</a>
-    <h1>Woodworking</h1>
-  </header>
-  <main id="main" aria-live="polite"></main>
-  <nav class="styles" aria-label="Gallery style"></nav>
+  <aside class="side">
+    <a class="home" href="/"><i aria-hidden="true"></i>John Hofrichter</a>
+    <nav class="site" aria-label="Site">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/woodworking/" aria-current="page">Woodworking</a></li>
+      </ul>
+    </nav>
+    <nav class="projects-nav" aria-label="Projects">
+      <h2>Projects</h2>
+      <ul></ul>
+    </nav>
+    <nav aria-label="Layout">
+      <h2>Layout</h2>
+      <div class="layouts"></div>
+    </nav>
+    <nav class="profiles" aria-label="Profiles">
+      <ul>
+        <li><a href="https://linkedin.com/in/johnhofrichter">LinkedIn</a></li>
+        <li><a href="https://github.com/johnhof">GitHub</a></li>
+        <li><a href="https://www.instagram.com/john.hofrichter/">Instagram</a></li>
+        <li><a href="mailto:john.hofrichter@gmail.com">Email</a></li>
+      </ul>
+    </nav>
+    <p class="small">&copy; 2026 John Hofrichter</p>
+  </aside>
 
-  <div class="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <main>
+    <h1>Woodworking</h1>
+    <p class="lede">Click a project to see its photos.</p>
+    <div id="work" aria-live="polite"></div>
+  </main>
+
+  <div class="viewer" role="dialog" aria-modal="true" aria-label="Photos">
     <div class="bar head"><span class="cap"></span><button class="close" type="button">Close <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <img alt="">
     <button class="zone prev" type="button" aria-label="Previous photo"></button>
     <button class="zone next" type="button" aria-label="Next photo"></button>
-    <div class="bar foot"><span class="meta count"></span><span class="meta hint">Click either side, or use the arrow keys</span></div>
+    <div class="bar foot"><span class="count"></span><span class="hint">Click either side, or use the arrow keys</span></div>
   </div>
 
   <script>
-    // Four gallery styles over one project list (written by tools/sync_albums.py):
-    // ?style=index (default) | click | book | sheet, and ?project=<slug> to open one.
-    const STYLES = { index: "Index", click: "Click through", book: "Book", sheet: "Contact sheet" };
-    const main = document.getElementById("main");
+    // Projects come from woodworking.json, written by tools/sync_albums.py.
+    // ?layout=grid|list picks the layout; ?project=<slug> opens or selects one.
+    const work = document.getElementById("work");
     const params = new URLSearchParams(location.search);
-    const style = STYLES[params.get("style")] ? params.get("style") : "index";
+    const layout = params.get("layout") === "list" ? "list" : "grid";
+    document.body.classList.add(`layout-${layout}`);
     const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const url = (p = {}) => {
-      const q = new URLSearchParams({ ...(style !== "index" && { style }), ...p });
+    const href = (p = {}) => {
+      const q = new URLSearchParams({ ...(layout === "list" && { layout }), ...p });
       return location.pathname + (q.size ? "?" + q : "");
     };
-    const plural = (n) => `${n} photo${n === 1 ? "" : "s"}`;
 
-    // Style picker. Switching keeps an open project open.
-    const SHORT = { index: "Index", click: "Click", book: "Book", sheet: "Sheet" };
-    const styleUrl = (k) => {
-      const q = new URLSearchParams({ ...(k !== "index" && { style: k }), ...(params.get("project") && { project: params.get("project") }) });
-      return location.pathname + (q.size ? "?" + q : "");
-    };
-    document.querySelector(".styles").innerHTML = `<span class="label">View</span>` + Object.keys(STYLES)
-      .map((k) => `<a href="${styleUrl(k)}" title="${STYLES[k]}"${k === style ? ' aria-current="page"' : ""}>${SHORT[k]}</a>`).join("");
+    // Layout switch: keeps the selected project when there is one.
+    document.querySelector(".layouts").innerHTML = [["grid", "Grid"], ["list", "List"]].map(([k, v]) => {
+      const q = new URLSearchParams({ ...(k === "list" && { layout: k }), ...(params.get("project") && { project: params.get("project") }) });
+      return `<a href="${location.pathname}${q.size ? "?" + q : ""}"${k === layout ? ' aria-current="page"' : ""}>${v}</a>`;
+    }).join("");
 
-    // Viewer ------------------------------------------------------------
+    // Slideshow (grid layout) ------------------------------------------------
     const viewer = document.querySelector(".viewer");
     const vImg = viewer.querySelector("img");
-    let seq = [], at = 0, opener = null;
+    let project = null, at = 0, opener = null;
     function show(i) {
-      at = (i + seq.length) % seq.length;
-      const s = seq[at];
+      const n = project.photos.length;
+      at = (i + n) % n;
       vImg.classList.add("swapping");
       vImg.onload = vImg.onerror = () => vImg.classList.remove("swapping");
-      vImg.src = s.src;
-      vImg.alt = `${s.title}, photo ${s.n} of ${s.of}`;
-      viewer.querySelector(".cap").textContent = s.title;
-      viewer.querySelector(".count").textContent = `${s.n} / ${s.of}`;
-      new Image().src = seq[(at + 1) % seq.length].src;
+      vImg.src = project.photos[at];
+      vImg.alt = `${project.title}, photo ${at + 1} of ${n}`;
+      viewer.querySelector(".count").textContent = `${at + 1} / ${n}`;
+      new Image().src = project.photos[(at + 1) % n];
     }
-    function openViewer(list, i, push) {
-      seq = list; opener = document.activeElement;
+    function open(p, push) {
+      project = p; opener = document.activeElement;
+      viewer.querySelector(".cap").textContent = p.title;
       viewer.classList.add("open");
       document.body.style.overflow = "hidden";
-      show(i);
+      show(0);
       viewer.querySelector(".close").focus();
-      if (push) history.pushState({ viewer: true }, "", push);
+      if (push) history.pushState({ viewer: true }, "", href({ project: p.slug }));
     }
-    function closeViewer(fromHistory) {
+    function close(fromHistory) {
       if (!viewer.classList.contains("open")) return;
       viewer.classList.remove("open");
       document.body.style.overflow = "";
       opener?.focus?.();
-      if (!fromHistory && history.state?.viewer) history.back();
+      if (fromHistory) return;
+      if (history.state?.viewer) history.back();
+      else history.replaceState(null, "", href());
     }
     viewer.querySelector(".prev").onclick = () => show(at - 1);
     viewer.querySelector(".next").onclick = () => show(at + 1);
-    viewer.querySelector(".close").onclick = () => closeViewer();
+    viewer.querySelector(".close").onclick = () => close();
     addEventListener("keydown", (e) => {
       if (!viewer.classList.contains("open")) return;
       if (e.key === "ArrowLeft") show(at - 1);
       if (e.key === "ArrowRight") show(at + 1);
-      if (e.key === "Escape") closeViewer();
+      if (e.key === "Escape") close();
     });
     let x0 = null;
     viewer.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") x0 = e.clientX; });
@@ -213,82 +224,52 @@
       const dx = e.clientX - x0; x0 = null;
       if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1));
     });
-    addEventListener("popstate", () => closeViewer(true));
 
-    const photosOf = (p) => p.photos.map((src, i) => ({ src, title: p.title, slug: p.slug, n: i + 1, of: p.photos.length }));
-
-    // Styles --------------------------------------------------------------
-    function renderIndex(projects) {
-      main.innerHTML = `<section class="index"><ol class="rows">${projects.map((p) => `
-        <li><a href="${url({ project: p.slug })}" data-slug="${p.slug}">
-          <img class="thumb" src="${p.photos[0]}" alt="" loading="lazy">
-          <span class="t">${esc(p.title)}</span><span class="meta">${plural(p.photos.length)}</span>
-        </a></li>`).join("")}</ol>
-        <div class="cover" aria-hidden="true"><img src="${projects[0].photos[0]}" alt=""></div></section>`;
-      const cover = main.querySelector(".cover img");
-      main.querySelectorAll(".rows a").forEach((a) => {
-        const p = projects.find((q) => q.slug === a.dataset.slug);
-        const preview = () => {
-          main.querySelector(".rows a.on")?.classList.remove("on");
-          a.classList.add("on");
-          if (!cover.src.endsWith(p.photos[0])) cover.src = p.photos[0];
-        };
-        a.addEventListener("pointerenter", preview);
-        a.addEventListener("focus", preview);
-        a.addEventListener("click", (e) => { e.preventDefault(); openViewer(photosOf(p), 0, a.href); });
-      });
-      main.querySelector(".rows a")?.classList.add("on");
+    // Layouts ----------------------------------------------------------------
+    function renderGrid(projects) {
+      work.innerHTML = `<div class="grid">${projects.map((p) => `
+        <a class="entry" href="${href({ project: p.slug })}" data-slug="${p.slug}">
+          <h2>${esc(p.title)}</h2>
+          <img src="${p.photos[0]}" alt="" loading="lazy">
+        </a>`).join("")}</div>`;
+      work.querySelectorAll(".entry").forEach((a) => a.addEventListener("click", (e) => {
+        e.preventDefault();
+        open(projects.find((p) => p.slug === a.dataset.slug), true);
+      }));
+      const p = projects.find((q) => q.slug === params.get("project"));
+      if (p) open(p);
+      addEventListener("popstate", () => close(true));
     }
 
-    function renderClick(projects) {
-      // Straight into the photos: every project, one after another.
-      const all = projects.flatMap(photosOf);
-      const slug = params.get("project");
-      const start = Math.max(0, all.findIndex((s) => s.slug === slug));
-      main.innerHTML = `<div class="note"><p>${projects.length} project${projects.length === 1 ? "" : "s"}, ${plural(all.length)}.</p><p><button type="button" class="meta">Open the photos</button></p></div>`;
-      main.querySelector("button").onclick = () => openViewer(all, start);
-      viewer.querySelector(".close").onclick = () => { location.href = "/"; };
-      openViewer(all, start);
+    function renderList(projects) {
+      const nav = document.querySelector(".projects-nav ul");
+      nav.innerHTML = projects.map((p) => `<li><a href="${href({ project: p.slug })}" data-slug="${p.slug}">${esc(p.title)}</a></li>`).join("");
+      document.querySelector(".lede").hidden = true;
+      const select = (slug, push) => {
+        const p = projects.find((q) => q.slug === slug) || projects[0];
+        nav.querySelectorAll("a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.slug === p.slug));
+        document.querySelector("h1").textContent = p.title;
+        document.title = `${p.title} — Woodworking — John Hofrichter`;
+        work.innerHTML = `<p class="count">${p.photos.length} photo${p.photos.length === 1 ? "" : "s"}</p><div class="column">${p.photos.map((src, i) =>
+          `<img src="${src}" alt="${esc(p.title)}, photo ${i + 1} of ${p.photos.length}" loading="${i < 2 ? "eager" : "lazy"}">`).join("")}</div>`;
+        if (push) { history.pushState({ slug: p.slug }, "", href({ project: p.slug })); scrollTo(0, 0); }
+      };
+      nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); select(a.dataset.slug, true); }));
+      addEventListener("popstate", () => select(new URLSearchParams(location.search).get("project")));
+      select(params.get("project"));
     }
 
-    function renderBook(projects) {
-      const slug = params.get("project");
-      const p = projects.find((q) => q.slug === slug);
-      if (p) {
-        main.innerHTML = `<article class="column"><header><h2>${esc(p.title)}</h2><a href="${url()}">All projects</a></header>
-          ${p.photos.map((src, i) => `<img src="${src}" alt="${esc(p.title)}, photo ${i + 1} of ${p.photos.length}" loading="${i < 2 ? "eager" : "lazy"}">`).join("")}
-          <header><span class="meta">${plural(p.photos.length)}</span><a href="${url()}">All projects</a></header></article>`;
-        return;
-      }
-      main.innerHTML = `<section class="cards">${projects.map((q) => `
-        <a href="${url({ project: q.slug })}"><img src="${q.photos[0]}" alt="" loading="lazy">
-          <span class="t">${esc(q.title)}</span><span class="meta">${plural(q.photos.length)}</span></a>`).join("")}</section>`;
-    }
-
-    function renderSheet(projects) {
-      const all = projects.flatMap(photosOf);
-      main.innerHTML = `<section class="sheet">${all.map((s, i) => `
-        <button type="button" data-i="${i}"><img src="${s.src}" alt="${esc(s.title)}, photo ${s.n}" loading="lazy">
-          <span class="meta">${esc(s.title)} · ${s.n}</span></button>`).join("")}</section>`;
-      main.querySelectorAll(".sheet button").forEach((b) => b.onclick = () => openViewer(all, +b.dataset.i, url({ project: all[+b.dataset.i].slug })));
-    }
-
-    function note(lines) {
-      main.innerHTML = `<div class="note">${lines.map((l) => `<p>${l}</p>`).join("")}</div>`;
-    }
+    const note = (lines) => {
+      document.querySelector(".lede").hidden = true;
+      work.innerHTML = `<div class="note">${lines.map((l) => `<p>${l}</p>`).join("")}</div>`;
+    };
 
     fetch("/assets/photos/woodworking.json", { cache: "no-cache" })
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then((projects) => {
         projects = projects.filter((p) => p.photos?.length);
-        if (!projects.length) {
-          note(["Projects are on their way.", `<a href="/">Back to the start</a>`]);
-          return;
-        }
-        ({ index: renderIndex, click: renderClick, book: renderBook, sheet: renderSheet })[style](projects);
-        // ?project= opens that project's photos in the viewer styles.
-        const p = projects.find((q) => q.slug === params.get("project"));
-        if (p && (style === "index" || style === "sheet")) openViewer(photosOf(p), 0);
+        if (!projects.length) { note(["Projects are on their way.", `<a href="/">Back to the start</a>`]); return; }
+        (layout === "list" ? renderList : renderGrid)(projects);
       })
       .catch(() => note(["The projects couldn't be loaded just now.", `<a href="">Try again</a> · <a href="/">Back to the start</a>`]));
   </script>
