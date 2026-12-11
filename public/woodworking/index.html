@@ -29,9 +29,13 @@
        medium-weight links, all in charcoal. */
     .side h2 { font-size: 11px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.9rem; }
     .side ul { list-style: none; display: grid; gap: 0.25rem; font-size: clamp(1.15rem, 0.8rem + 0.9vw, 1.6rem); font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
+    /* The crest in charcoal on a yellow square: the landing page's colours in miniature. */
     .mark {
-      display: block; width: 4.2rem; aspect-ratio: 1833 / 2568; margin-bottom: 2.2rem;
-      background: var(--ink);
+      display: grid; place-items: center; width: 5rem; aspect-ratio: 1; margin-bottom: 2.2rem;
+      background: var(--yellow);
+    }
+    .mark::before {
+      content: ""; height: 82%; aspect-ratio: 1833 / 2568; background: var(--ink);
       -webkit-mask: url("/assets/crest.png") center / contain no-repeat;
       mask: url("/assets/crest.png") center / contain no-repeat;
     }
@@ -75,7 +79,7 @@
       /* Phones: the project list sits above the column. */
       .side { position: static; width: auto; overflow: visible; padding: 1.2rem 1.25rem 0.2rem; }
       .side ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; }
-      .mark { width: 3rem; margin-bottom: 1.2rem; }
+      .mark { width: 3.6rem; margin-bottom: 1.2rem; }
       main { margin-left: 0; padding: 1rem 1.25rem 4rem; }
       .column img { max-height: none; }
     }
