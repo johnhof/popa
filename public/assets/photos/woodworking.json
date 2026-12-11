@@ -1,5 +1,22 @@
 [
   {
+    "slug": "model-cottage",
+    "title": "Model Cottage",
+    "photos": [
+      "/assets/photos/woodworking/model-cottage/01.jpg",
+      "/assets/photos/woodworking/model-cottage/02.jpg",
+      "/assets/photos/woodworking/model-cottage/03.jpg",
+      "/assets/photos/woodworking/model-cottage/04.jpg",
+      "/assets/photos/woodworking/model-cottage/05.jpg",
+      "/assets/photos/woodworking/model-cottage/06.jpg",
+      "/assets/photos/woodworking/model-cottage/07.jpg",
+      "/assets/photos/woodworking/model-cottage/08.jpg",
+      "/assets/photos/woodworking/model-cottage/09.jpg",
+      "/assets/photos/woodworking/model-cottage/10.jpg",
+      "/assets/photos/woodworking/model-cottage/11.jpg"
+    ]
+  },
+  {
     "slug": "ring-box",
     "title": "Ring Box",
     "photos": [
