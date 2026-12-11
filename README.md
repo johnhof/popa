@@ -43,7 +43,8 @@ one album.)
 ### Change an album's photos
 
 Just edit the album in Google Photos. The **weekly sync** (Mondays) picks up
-photos added to or removed from every registered album. To pick changes up
+photos added to or removed from every registered album, and follows each
+album's order, so drag photos into place in Google Photos to reorder them. To pick changes up
 now, run the workflow with **sync**.
 
 Renaming an album renames the project on the next sync.

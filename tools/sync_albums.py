@@ -84,8 +84,9 @@ def sync_folder(folder, sources, state, offline):
     else:
         wanted = [k for k in sources if k not in excluded]
 
-    # Keep the existing order, then append new photos in album order.
-    order = [k for k in photos if k in wanted] + [k for k in wanted if k not in photos]
+    # Follow the album's own order, so rearranging photos in Google Photos
+    # rearranges them on the site. (Offline, the existing order stands.)
+    order = list(wanted)
     added = [k for k in order if k not in photos or not (folder / photos[k]).exists()]
     dropped = [k for k in photos if k not in wanted]
 
