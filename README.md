@@ -44,7 +44,8 @@ one album.)
 
 Just edit the album in Google Photos. The **weekly sync** (Mondays) picks up
 photos added to or removed from every registered album, and follows each
-album's order, so drag photos into place in Google Photos to reorder them. To pick changes up
+album's order, so drag photos into place in Google Photos to reorder them.
+A project's cover on the site is always its album's cover photo, shown first. To pick changes up
 now, run the workflow with **sync**.
 
 Renaming an album renames the project on the next sync.

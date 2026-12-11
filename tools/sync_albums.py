@@ -49,12 +49,17 @@ def save(path, data):
 
 
 def album(url):
-    """(title, photo ids in album order) for a shared album."""
+    """(title, photo ids) for a shared album: its cover first, then album order."""
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
         page = r.read().decode("utf-8", "replace")
     keys = list(dict.fromkeys(re.findall(r"https://lh3\.googleusercontent\.com/pw/([A-Za-z0-9_-]+)", page)))
     if not keys:
         raise RuntimeError(f"no photos found at {url} (album unshared, or Google changed the page)")
+    # The album's cover photo (the one Google shows for the link) always goes first.
+    og = re.search(r'<meta property="og:image" content="https://lh3\.googleusercontent\.com/pw/([A-Za-z0-9_-]+)', page)
+    if og and og.group(1) in keys:
+        keys.remove(og.group(1))
+        keys.insert(0, og.group(1))
     m = re.search(r"<title>(.*?)</title>", page, re.S)
     title = htmllib.unescape(m.group(1)).strip() if m else ""
     title = re.sub(r"\s*-\s*Google Photos$", "", title) or "Untitled"
