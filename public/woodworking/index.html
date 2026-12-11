@@ -43,16 +43,18 @@
     .column { display: grid; gap: clamp(0.8rem, 1.6vw, 1.4rem); max-width: 60rem; }
     .column img { width: 100%; height: auto; max-height: 92svh; object-fit: contain; object-position: left top; }
 
-    /* Covers: hovering lays a yellow veil over the photo with the title in the middle. */
+    /* Covers work like the landing page's profiles half: on hover the photo turns
+       black and white under a charcoal wash, with the title in yellow. */
     .cover { position: relative; display: block; width: fit-content; max-width: 100%; }
-    .cover img { display: block; }
+    .cover img { display: block; transition: filter 0.3s ease-out; }
+    .cover:hover img, .cover:focus-visible img { filter: grayscale(1) contrast(1.05); }
     .cover::after {
       content: ""; position: absolute; inset: 0;
-      background: color-mix(in oklab, var(--yellow) 72%, transparent); opacity: 0; transition: opacity 0.3s ease-out;
+      background: color-mix(in oklab, var(--ink) 55%, transparent); opacity: 0; transition: opacity 0.3s ease-out;
     }
     .cover span {
       position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 1rem;
-      color: var(--ink); text-align: center;
+      color: var(--yellow); text-align: center;
       font-size: clamp(1.4rem, 1rem + 1.8vw, 2.6rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1;
       opacity: 0; transition: opacity 0.3s ease-out;
     }
@@ -60,8 +62,8 @@
     .cover:hover span, .cover:focus-visible span { opacity: 1; }
     /* Touch screens cannot hover, so the titles always show there. */
     @media (hover: none) {
-      .cover::after { opacity: 0.85; }
-      .cover span { opacity: 1; }
+      .cover img { filter: grayscale(1) contrast(1.05); }
+      .cover::after, .cover span { opacity: 1; }
     }
 
     .note { display: grid; gap: 0.6rem; padding: 2rem 0; }
