@@ -1,0 +1,29 @@
+@import url("fonts.css");
+
+/* The palette carried over from the 2018 site. */
+:root {
+  --ground: #f4f3ef;
+  /* The yellow is set by three numbers so it can be tuned as a colour:
+     lightness (shading), chroma (vibrancy) and hue.
+     This is the 2018 site's yellow #ffe451. (Steelers gold #ffb612, tried and
+     rejected as too dark, is 0.824 0.169 79.0.) */
+  --yellow-l: 0.916;
+  --yellow-c: 0.162;
+  --yellow-h: 98.7;
+  --yellow: oklch(var(--yellow-l) var(--yellow-c) var(--yellow-h));
+  --ink: #393a36;
+  --soft: #6b6c66;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { display: block; max-width: 100%; }
+h1, h2, p, ul, ol, figure { margin: 0; padding: 0; font: inherit; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+
+.sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}

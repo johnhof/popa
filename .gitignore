@@ -17,3 +17,7 @@ build
 dist
 node_modules
 .DS_*
+
+# Impeccable review captures
+.impeccable/review/
+__pycache__/

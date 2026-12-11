@@ -1,0 +1,71 @@
+# Keeps the site's photos in step with the shared Google Photos albums listed in
+# albums.json, and lets albums be added or removed from GitHub's "Run workflow"
+# button. Commits any change to master and deploys it: commits made by a
+# workflow do not trigger the deploy workflow, so this one deploys itself.
+name: Sync photo albums
+on:
+  schedule:
+    - cron: "23 13 * * 1" # Mondays
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [sync, add album, remove album]
+        default: sync
+      set:
+        description: "Where it goes: woodworking = a project in the gallery (one album per project); heroes / projects = the landing page's left / right photos"
+        type: choice
+        options: [woodworking, heroes, projects]
+        default: woodworking
+      url:
+        description: Shared album link (for add or remove)
+        type: string
+        required: false
+concurrency: sync-albums
+permissions:
+  contents: write
+  checks: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Sync albums
+        env:
+          ACTION: ${{ inputs.action || 'sync' }}
+          SET: ${{ inputs.set }}
+          URL: ${{ inputs.url }}
+        run: |
+          case "$ACTION" in
+            "add album")    python3 tools/sync_albums.py add "$SET" "$URL" ;;
+            "remove album") python3 tools/sync_albums.py remove "$SET" "$URL" ;;
+            *)              python3 tools/sync_albums.py ;;
+          esac
+      - name: Commit changes
+        id: commit
+        run: |
+          git add -A albums.json tools/photos.lock.json public
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Sync photo albums (${{ inputs.action || 'weekly sync' }})"
+          git push origin HEAD:master
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        if: steps.commit.outputs.changed == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_POPA_40225 }}
+          channelId: live
+          projectId: popa-40225
