@@ -1,72 +1,5 @@
 [
   {
-    "slug": "early-projects",
-    "title": "Early Projects",
-    "photos": [
-      "/assets/photos/woodworking/early-projects/01.jpg",
-      "/assets/photos/woodworking/early-projects/02.jpg",
-      "/assets/photos/woodworking/early-projects/03.jpg",
-      "/assets/photos/woodworking/early-projects/04.jpg",
-      "/assets/photos/woodworking/early-projects/05.jpg",
-      "/assets/photos/woodworking/early-projects/06.jpg",
-      "/assets/photos/woodworking/early-projects/07.jpg"
-    ]
-  },
-  {
-    "slug": "model-cottage",
-    "title": "Model Cottage",
-    "photos": [
-      "/assets/photos/woodworking/model-cottage/01.jpg",
-      "/assets/photos/woodworking/model-cottage/02.jpg",
-      "/assets/photos/woodworking/model-cottage/03.jpg",
-      "/assets/photos/woodworking/model-cottage/04.jpg",
-      "/assets/photos/woodworking/model-cottage/05.jpg",
-      "/assets/photos/woodworking/model-cottage/06.jpg",
-      "/assets/photos/woodworking/model-cottage/07.jpg",
-      "/assets/photos/woodworking/model-cottage/08.jpg",
-      "/assets/photos/woodworking/model-cottage/09.jpg",
-      "/assets/photos/woodworking/model-cottage/10.jpg",
-      "/assets/photos/woodworking/model-cottage/11.jpg"
-    ]
-  },
-  {
-    "slug": "ring-box",
-    "title": "Ring Box",
-    "photos": [
-      "/assets/photos/woodworking/ring-box/01.jpg",
-      "/assets/photos/woodworking/ring-box/02.jpg",
-      "/assets/photos/woodworking/ring-box/03.jpg",
-      "/assets/photos/woodworking/ring-box/04.jpg",
-      "/assets/photos/woodworking/ring-box/05.jpg",
-      "/assets/photos/woodworking/ring-box/06.jpg",
-      "/assets/photos/woodworking/ring-box/07.jpg",
-      "/assets/photos/woodworking/ring-box/08.jpg",
-      "/assets/photos/woodworking/ring-box/09.jpg",
-      "/assets/photos/woodworking/ring-box/10.jpg"
-    ]
-  },
-  {
-    "slug": "recipe-box",
-    "title": "Recipe Box",
-    "photos": [
-      "/assets/photos/woodworking/recipe-box/01.jpg",
-      "/assets/photos/woodworking/recipe-box/02.jpg",
-      "/assets/photos/woodworking/recipe-box/03.jpg",
-      "/assets/photos/woodworking/recipe-box/04.jpg",
-      "/assets/photos/woodworking/recipe-box/05.jpg",
-      "/assets/photos/woodworking/recipe-box/06.jpg",
-      "/assets/photos/woodworking/recipe-box/07.jpg",
-      "/assets/photos/woodworking/recipe-box/08.jpg",
-      "/assets/photos/woodworking/recipe-box/09.jpg",
-      "/assets/photos/woodworking/recipe-box/10.jpg",
-      "/assets/photos/woodworking/recipe-box/11.jpg",
-      "/assets/photos/woodworking/recipe-box/12.jpg",
-      "/assets/photos/woodworking/recipe-box/13.jpg",
-      "/assets/photos/woodworking/recipe-box/14.jpg",
-      "/assets/photos/woodworking/recipe-box/15.jpg"
-    ]
-  },
-  {
     "slug": "zamboni",
     "title": "Zamboni",
     "photos": [
@@ -102,6 +35,73 @@
       "/assets/photos/woodworking/noah-s-ark/14.jpg",
       "/assets/photos/woodworking/noah-s-ark/15.jpg",
       "/assets/photos/woodworking/noah-s-ark/16.jpg"
+    ]
+  },
+  {
+    "slug": "model-cottage",
+    "title": "Model Cottage",
+    "photos": [
+      "/assets/photos/woodworking/model-cottage/01.jpg",
+      "/assets/photos/woodworking/model-cottage/02.jpg",
+      "/assets/photos/woodworking/model-cottage/03.jpg",
+      "/assets/photos/woodworking/model-cottage/04.jpg",
+      "/assets/photos/woodworking/model-cottage/05.jpg",
+      "/assets/photos/woodworking/model-cottage/06.jpg",
+      "/assets/photos/woodworking/model-cottage/07.jpg",
+      "/assets/photos/woodworking/model-cottage/08.jpg",
+      "/assets/photos/woodworking/model-cottage/09.jpg",
+      "/assets/photos/woodworking/model-cottage/10.jpg",
+      "/assets/photos/woodworking/model-cottage/11.jpg"
+    ]
+  },
+  {
+    "slug": "recipe-box",
+    "title": "Recipe Box",
+    "photos": [
+      "/assets/photos/woodworking/recipe-box/01.jpg",
+      "/assets/photos/woodworking/recipe-box/02.jpg",
+      "/assets/photos/woodworking/recipe-box/03.jpg",
+      "/assets/photos/woodworking/recipe-box/04.jpg",
+      "/assets/photos/woodworking/recipe-box/05.jpg",
+      "/assets/photos/woodworking/recipe-box/06.jpg",
+      "/assets/photos/woodworking/recipe-box/07.jpg",
+      "/assets/photos/woodworking/recipe-box/08.jpg",
+      "/assets/photos/woodworking/recipe-box/09.jpg",
+      "/assets/photos/woodworking/recipe-box/10.jpg",
+      "/assets/photos/woodworking/recipe-box/11.jpg",
+      "/assets/photos/woodworking/recipe-box/12.jpg",
+      "/assets/photos/woodworking/recipe-box/13.jpg",
+      "/assets/photos/woodworking/recipe-box/14.jpg",
+      "/assets/photos/woodworking/recipe-box/15.jpg"
+    ]
+  },
+  {
+    "slug": "ring-box",
+    "title": "Ring Box",
+    "photos": [
+      "/assets/photos/woodworking/ring-box/01.jpg",
+      "/assets/photos/woodworking/ring-box/02.jpg",
+      "/assets/photos/woodworking/ring-box/03.jpg",
+      "/assets/photos/woodworking/ring-box/04.jpg",
+      "/assets/photos/woodworking/ring-box/05.jpg",
+      "/assets/photos/woodworking/ring-box/06.jpg",
+      "/assets/photos/woodworking/ring-box/07.jpg",
+      "/assets/photos/woodworking/ring-box/08.jpg",
+      "/assets/photos/woodworking/ring-box/09.jpg",
+      "/assets/photos/woodworking/ring-box/10.jpg"
+    ]
+  },
+  {
+    "slug": "early-projects",
+    "title": "Early Projects",
+    "photos": [
+      "/assets/photos/woodworking/early-projects/01.jpg",
+      "/assets/photos/woodworking/early-projects/02.jpg",
+      "/assets/photos/woodworking/early-projects/03.jpg",
+      "/assets/photos/woodworking/early-projects/04.jpg",
+      "/assets/photos/woodworking/early-projects/05.jpg",
+      "/assets/photos/woodworking/early-projects/06.jpg",
+      "/assets/photos/woodworking/early-projects/07.jpg"
     ]
   }
 ]

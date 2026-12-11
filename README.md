@@ -29,10 +29,11 @@ which albums feed which part of the site:
    the link, and run it.
 
 The job downloads the photos, commits them to `master` and deploys the site.
-Projects appear newest first.
+Projects are ordered by their most recent photo (when it was taken), newest
+first. The dates are read from Google only to sort; they are never stored.
 
-From a checkout instead: `python3 tools/sync_albums.py add woodworking <link>`,
-then commit and push.
+From a checkout instead (needs `pip install -r tools/requirements.txt`):
+`python3 tools/sync_albums.py add woodworking <link>`, then commit and push.
 
 ### Remove an album
 
@@ -68,6 +69,10 @@ whatever later syncs see.
 - Every photo is stripped of EXIF, GPS, dates, camera details and comments
   as it is downloaded (`tools/strip_metadata.py`). Nothing on the site says
   where or when a photo was taken.
+- Every face is blurred as photos are downloaded (`tools/blur_faces.py`, using
+  OpenCV's YuNet detector), John's included: it finds faces but not whose. It
+  can miss faces in profile or far away, so check new albums on the preview;
+  a missed face can be dropped with the flag X.
 - `albums.json` holds the shared album links. Anyone with a shared album link
   can open the album in Google Photos, which may show dates and, unless the
   album's **Hide photo location data** option is on, locations. While this
@@ -115,4 +120,5 @@ Other files
 | `PRODUCT.md` | What the site is for, and decisions worth keeping. |
 | `tools/photos.lock.json` | Which Google photo each file came from, and which were deleted on purpose. Written by the tools; don't edit by hand. |
 | `tools/crest/` | The crest's source image and the scripts that cut it out. |
+| `tools/models/` | The YuNet face-detection model (OpenCV model zoo, MIT licence). |
 | `public/assets/site.css` | Palette (the yellow is set in OKLCH) and shared basics. |

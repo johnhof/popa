@@ -30,6 +30,7 @@ import html as htmllib, io, json, pathlib, re, shutil, sys, urllib.request
 from PIL import Image, ImageOps
 
 from strip_metadata import strip
+from blur_faces import process as blur_faces
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 REGISTRY = REPO / "albums.json"
@@ -49,7 +50,9 @@ def save(path, data):
 
 
 def album(url):
-    """(title, photo ids) for a shared album: its cover first, then album order."""
+    """(title, photo ids, taken) for a shared album: ids with its cover first,
+    then album order; taken maps id -> when the photo was taken (ms), where the
+    page says. Dates are only used to sort projects, never stored."""
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
         page = r.read().decode("utf-8", "replace")
     keys = list(dict.fromkeys(re.findall(r"https://lh3\.googleusercontent\.com/pw/([A-Za-z0-9_-]+)", page)))
@@ -63,7 +66,31 @@ def album(url):
     m = re.search(r"<title>(.*?)</title>", page, re.S)
     title = htmllib.unescape(m.group(1)).strip() if m else ""
     title = re.sub(r"\s*-\s*Google Photos$", "", title) or "Untitled"
-    return title, keys
+    return title, keys, capture_times(page)
+
+
+def capture_times(page):
+    """id -> capture time (ms) from the page's data, where each photo's block
+    ["https://lh3.../pw/<id>", width, height, ...] is followed by the time it
+    was taken. The block's length varies, so walk its brackets to find its end."""
+    taken = {}
+    for m in re.finditer(r'\["https://lh3\.googleusercontent\.com/pw/([A-Za-z0-9_-]+)",\d', page):
+        depth, i = 0, m.start()
+        while i < len(page) and i < m.start() + 4000:
+            c = page[i]
+            if c == '"':
+                i = page.index('"', i + 1)  # skip strings (ids contain no quotes)
+            elif c == "[":
+                depth += 1
+            elif c == "]":
+                depth -= 1
+                if depth == 0:
+                    t = re.match(r",(\d{12,13}),", page[i + 1:i + 20])
+                    if t:
+                        taken.setdefault(m.group(1), int(t.group(1)))
+                    break
+            i += 1
+    return taken
 
 
 def download(key, dest, source):  # source is kept for error messages only
@@ -72,6 +99,8 @@ def download(key, dest, source):  # source is kept for error messages only
         im = ImageOps.exif_transpose(Image.open(io.BytesIO(r.read()))).convert("RGB")
     im.thumbnail((LONG_EDGE, LONG_EDGE))
     im.save(dest, "JPEG", quality=78, optimize=True, progressive=True)
+    # Nobody's face may be recognisable on the site.
+    blur_faces(dest)
     # No location, date, camera or album link may leave with the photo.
     strip(dest)
 
@@ -132,7 +161,7 @@ def slugify(title, taken):
 def sync_rotating(name, entry, fetched, state, offline):
     sources = {}
     for url in entry["albums"]:
-        for k in fetched.get(url, ("", []))[1]:
+        for k in fetched.get(url, ("", [], {}))[1]:
             sources.setdefault(k, url)
     count, added, dropped = sync_folder(PHOTOS / name, sources, state, offline)
     if not count:
@@ -168,13 +197,24 @@ def sync_gallery(name, entry, fetched, state, offline):
         count, added, dropped = sync_folder(root / p["slug"], sources, p, offline)
         print(f"{name}/{p['slug']}: {count} photos (+{added} new, -{dropped} removed)")
         if count:
+            dates = fetched.get(url, ("", [], {}))[2]
             manifest.append({
                 "slug": p["slug"],
                 "title": p["title"],
                 "photos": [f"/assets/photos/{name}/{p['slug']}/{n:02d}.jpg" for n in range(1, count + 1)],
+                "_latest": max((dates.get(k, 0) for k in p["photos"]), default=0),
             })
-    # Newest album first.
+    # Newest first: by the date of each project's most recent photo, falling back
+    # to the order albums were added when dates are missing (e.g. offline).
+    # Only the order is kept; the dates themselves never reach the site.
     manifest.reverse()
+    if all(m["_latest"] for m in manifest):
+        manifest.sort(key=lambda m: m["_latest"], reverse=True)
+    elif offline:
+        previous = [m["slug"] for m in load(PHOTOS / f"{name}.json", [])]
+        manifest.sort(key=lambda m: previous.index(m["slug"]) if m["slug"] in previous else -1)
+    for m in manifest:
+        del m["_latest"]
     save(PHOTOS / f"{name}.json", manifest)
     print(f"{name}: {len(manifest)} projects")
 
