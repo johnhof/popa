@@ -88,9 +88,10 @@
     .projects .links { text-align: right; }
     .links h2 a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: text-decoration-color 0.2s; }
     .links h2 a:hover, .links h2 a:focus-visible { text-decoration-color: currentColor; outline: none; }
-    /* Three spaced dots, set large so they read as a row of their own. The
-       trailing spacing is pulled back so the dots still end flush right. */
-    .links .more { font-size: 2.4em; line-height: 0.5; letter-spacing: 0.32em; margin-right: -0.32em; }
+    /* The overflow row is a single arrow, drawn as an icon at the names' size. */
+    .links .more { display: inline-flex; justify-content: flex-end; align-items: center; height: 1.25em; }
+    .links .more svg { width: 1.15em; height: 1.15em; transition: translate 0.3s ease-out; }
+    .links .more:hover svg, .links .more:focus-visible svg { translate: 0.15em 0; }
 
     /* At rest the page is only the crest, the name and the two colours; a half's
        links arrive with its photo. They stay focusable, so tabbing in reveals them. */
@@ -269,7 +270,7 @@
     });
 
     // The newest woodworking projects fill the right-hand list, as many rows as
-    // Profiles has links. If there are more, the last row is "…" and, like the
+    // Profiles has links. If there are more, the last row is an arrow and, like the
     // heading, opens the gallery. With none, only the heading shows.
     fetch("/assets/photos/woodworking.json")
       .then((r) => (r.ok ? r.json() : []))
@@ -284,9 +285,13 @@
           a.textContent = text;
           if (label) { a.setAttribute("aria-label", label); a.className = "more"; }
           nav.append(a);
+          return a;
         };
         for (const p of shown) add(`/woodworking/?project=${encodeURIComponent(p.slug)}`, p.title);
-        if (list.length > shown.length) add("/woodworking/", "...", `All ${list.length} woodworking projects`);
+        if (list.length > shown.length) {
+          const more = add("/woodworking/", "", `All ${list.length} woodworking projects`);
+          more.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+        }
       })
       .catch(() => {});
 
