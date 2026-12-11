@@ -65,8 +65,9 @@
     .cover:hover::after, .cover:focus-visible::after, .cover.centered::after,
     .cover:hover span, .cover:focus-visible span, .cover.centered span { opacity: 1; }
     /* Touch screens cannot hover: there the cover nearest the middle of the
-       screen gets the veil instead (marked .centered by the script). Space
-       below the covers lets even the last one scroll up to the middle. */
+       screen gets the veil instead (marked .centered by the script), except
+       when scrolled all the way up or down. Space below the covers lets even
+       the last one scroll up to the middle. */
     @media (hover: none) {
       .covers { padding-bottom: 45svh; }
     }
@@ -124,6 +125,7 @@
             <img src="${q.photos[0]}" alt="${esc(q.title)}" loading="${i < 2 ? "eager" : "lazy"}"><span aria-hidden="true">${esc(q.title)}</span>
           </a>`).join("")}</div>`;
         work.querySelectorAll(".cover").forEach(hook);
+        if (touch) centre();
         return;
       }
       document.querySelector("h1").textContent = p.title;
@@ -133,12 +135,14 @@
         `<img src="${src}" alt="${esc(p.title)}, photo ${i + 1} of ${p.photos.length}" loading="${i < 2 ? "eager" : "lazy"}">`).join("")}</div>`;
     }
 
-    // On touch screens, once you scroll, the cover nearest the middle of the
-    // screen takes the veil (nearest, so the last cover still gets its turn at
-    // the bottom of the page). Nothing is veiled when the page first loads.
+    // On touch screens the cover nearest the middle of the screen takes the veil
+    // (nearest, so the last cover still gets its turn near the bottom). Scrolled
+    // all the way up or all the way down, nothing is veiled.
     const touch = matchMedia("(hover: none)").matches;
     function centre() {
       const mid = innerHeight / 2;
+      const end = document.documentElement.scrollHeight - innerHeight;
+      const atEdge = scrollY <= 1 || scrollY >= end - 1;
       let best = null, bestDist = Infinity;
       for (const c of work.querySelectorAll(".cover")) {
         const r = c.getBoundingClientRect();
@@ -146,7 +150,7 @@
         const d = Math.abs(r.top + r.height / 2 - mid);
         if (d < bestDist) { best = c; bestDist = d; }
       }
-      work.querySelectorAll(".cover").forEach((c) => c.classList.toggle("centered", c === best));
+      work.querySelectorAll(".cover").forEach((c) => c.classList.toggle("centered", !atEdge && c === best));
     }
     if (touch) { addEventListener("scroll", centre, { passive: true }); addEventListener("resize", centre); }
 
