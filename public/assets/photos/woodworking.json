@@ -1,5 +1,21 @@
 [
   {
+    "slug": "ring-box",
+    "title": "Ring Box",
+    "photos": [
+      "/assets/photos/woodworking/ring-box/01.jpg",
+      "/assets/photos/woodworking/ring-box/02.jpg",
+      "/assets/photos/woodworking/ring-box/03.jpg",
+      "/assets/photos/woodworking/ring-box/04.jpg",
+      "/assets/photos/woodworking/ring-box/05.jpg",
+      "/assets/photos/woodworking/ring-box/06.jpg",
+      "/assets/photos/woodworking/ring-box/07.jpg",
+      "/assets/photos/woodworking/ring-box/08.jpg",
+      "/assets/photos/woodworking/ring-box/09.jpg",
+      "/assets/photos/woodworking/ring-box/10.jpg"
+    ]
+  },
+  {
     "slug": "recipe-box",
     "title": "Recipe Box",
     "photos": [
