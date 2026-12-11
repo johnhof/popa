@@ -43,16 +43,16 @@
     .column { display: grid; gap: clamp(0.8rem, 1.6vw, 1.4rem); max-width: 60rem; }
     .column img { width: 100%; height: auto; max-height: 92svh; object-fit: contain; object-position: left top; }
 
-    /* Covers: hovering lays a light charcoal veil over the photo with the title in the middle. */
+    /* Covers: hovering lays a yellow veil over the photo with the title in the middle. */
     .cover { position: relative; display: block; width: fit-content; max-width: 100%; }
     .cover img { display: block; }
     .cover::after {
       content: ""; position: absolute; inset: 0;
-      background: rgb(57 58 54 / 0.5); opacity: 0; transition: opacity 0.3s ease-out;
+      background: color-mix(in oklab, var(--yellow) 72%, transparent); opacity: 0; transition: opacity 0.3s ease-out;
     }
     .cover span {
       position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 1rem;
-      color: var(--ground); text-align: center;
+      color: var(--ink); text-align: center;
       font-size: clamp(1.4rem, 1rem + 1.8vw, 2.6rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1;
       opacity: 0; transition: opacity 0.3s ease-out;
     }
