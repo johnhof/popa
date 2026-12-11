@@ -52,7 +52,7 @@ family crest is incorporated as his mark.
 - John's own photos, mirrored from shared Google Photos albums listed in
   `albums.json`: landscapes in `public/assets/photos/heroes/` (profiles half)
   and woodworking in `public/assets/photos/projects/` (projects half). A weekly
-  GitHub job syncs them; see `public/assets/photos/CREDITS.md`.
+  GitHub job syncs them; see README.md.
 - Never present stock or invented pieces as his work.
 
 ## History
