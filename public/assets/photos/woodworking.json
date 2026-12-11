@@ -1,5 +1,18 @@
 [
   {
+    "slug": "early-projects",
+    "title": "Early Projects",
+    "photos": [
+      "/assets/photos/woodworking/early-projects/01.jpg",
+      "/assets/photos/woodworking/early-projects/02.jpg",
+      "/assets/photos/woodworking/early-projects/03.jpg",
+      "/assets/photos/woodworking/early-projects/04.jpg",
+      "/assets/photos/woodworking/early-projects/05.jpg",
+      "/assets/photos/woodworking/early-projects/06.jpg",
+      "/assets/photos/woodworking/early-projects/07.jpg"
+    ]
+  },
+  {
     "slug": "model-cottage",
     "title": "Model Cottage",
     "photos": [
