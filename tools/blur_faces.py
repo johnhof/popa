@@ -21,8 +21,8 @@ import numpy as np
 
 MODEL = pathlib.Path(__file__).resolve().parent / "models" / "face_detection_yunet_2023mar.onnx"
 SCORE = 0.85         # detector confidence needed to count as a face
-GROW = 1.6           # blur an area this much larger than the detected box
-BLOCKS = 5           # pixelate the face to about this many blocks across
+GROW = 1.52          # blur an area this much larger than the detected box
+BLOCKS = 9           # pixelate the face to about this many blocks across
 
 _detector = None
 
@@ -50,16 +50,16 @@ def blur(image, boxes):
         if x1 <= x0 or y1 <= y0:
             continue
         region = out[y0:y1, x0:x1]
-        # Heavy blur: pixelate coarsely, then smooth twice, so no feature survives.
+        # Heavy blur: pixelate coarsely, then smooth, so no feature survives.
         across = max(1, BLOCKS)
         down = max(1, round(across * (y1 - y0) / (x1 - x0)))
         small = cv2.resize(region, (across, down), interpolation=cv2.INTER_AREA)
-        k = max(3, ((x1 - x0) // 3) | 1)
+        k = max(3, ((x1 - x0) // 4) | 1)
         hidden = cv2.resize(small, (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR)
-        hidden = cv2.GaussianBlur(cv2.GaussianBlur(hidden, (k, k), 0), (k, k), 0)
+        hidden = cv2.GaussianBlur(hidden, (k, k), 0)
         mask = np.zeros((y1 - y0, x1 - x0), np.float32)
         cv2.ellipse(mask, (int(cx - x0), int(cy - y0)), (int(rx), int(ry)), 0, 0, 360, 1.0, -1)
-        f = max(3, (int(min(rx, ry) * 0.25)) | 1)
+        f = max(3, (int(min(rx, ry) * 0.3)) | 1)
         mask = cv2.GaussianBlur(mask, (f, f), 0)[..., None]
         out[y0:y1, x0:x1] = (hidden * mask + region * (1 - mask)).astype(np.uint8)
     return out
