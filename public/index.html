@@ -114,18 +114,18 @@
     /* Email: a clipboard button appears beside it on hover, to copy the address
        instead of opening a mail app. Touch screens show it whenever the list does. */
     .email { display: inline-flex; align-items: center; gap: 0.4em; }
-    .copy {
+    .copy-email {
       display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; padding: 0;
       border: 0; background: none; color: inherit; cursor: pointer;
       opacity: 0; transition: opacity 0.2s;
     }
-    .copy svg { grid-area: 1 / 1; width: 1em; height: 1em; transition: opacity 0.2s; }
-    .copy .done { opacity: 0; }
-    .copy.copied .clip { opacity: 0; }
-    .copy.copied .done { opacity: 1; }
-    .email:hover .copy, .email:focus-within .copy, .copy.copied { opacity: 1; }
-    .copy:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
-    @media (hover: none) { .copy { opacity: 1; } }
+    .copy-email svg { grid-area: 1 / 1; width: 1em; height: 1em; transition: opacity 0.2s; }
+    .copy-email .done { opacity: 0; }
+    .copy-email.copied .clip { opacity: 0; }
+    .copy-email.copied .done { opacity: 1; }
+    .email:hover .copy-email, .email:focus-within .copy-email, .copy-email.copied { opacity: 1; }
+    .copy-email:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+    @media (hover: none) { .copy-email { opacity: 1; } }
 
     /* Crest with the old HOF wordmark beneath it. Two copies are stacked and
        each is clipped to one half, so every part takes the other side's colour. */
@@ -182,7 +182,7 @@
         <a href="https://github.com/johnhof">GitHub</a>
         <!-- John: add or remove profiles here. -->
         <a href="https://www.instagram.com/john.hofrichter/">Instagram</a>
-        <span class="email"><a href="mailto:john.hofrichter@gmail.com">Email</a><button class="copy" type="button" data-copy="john.hofrichter@gmail.com" aria-label="Copy email address"><svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg><svg class="done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button></span>
+        <span class="email"><a href="mailto:john.hofrichter@gmail.com">Email</a><button class="copy-email" type="button" data-copy="john.hofrichter@gmail.com" aria-label="Copy email address"><svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg><svg class="done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button></span>
       </nav>
     </section>
     <section class="half projects" aria-label="Woodworking">
@@ -286,7 +286,7 @@
     });
 
     // Copy buttons put the address on the clipboard and show a tick for a moment.
-    document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async (e) => {
+    document.querySelectorAll(".copy-email").forEach((b) => b.addEventListener("click", async (e) => {
       e.stopPropagation(); // not a tap on the half
       try { await navigator.clipboard.writeText(b.dataset.copy); }
       catch {
