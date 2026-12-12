@@ -1,5 +1,14 @@
 [
   {
+    "slug": "picture-frames",
+    "title": "Picture Frames",
+    "photos": [
+      "/assets/photos/woodworking/picture-frames/01.jpg",
+      "/assets/photos/woodworking/picture-frames/02.jpg",
+      "/assets/photos/woodworking/picture-frames/03.jpg"
+    ]
+  },
+  {
     "slug": "zamboni",
     "title": "Zamboni",
     "photos": [
